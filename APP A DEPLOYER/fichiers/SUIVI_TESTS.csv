@@ -13,8 +13,8 @@ date_enregistrement;experience;jeu;date_tirage;liste;resultat;trouves;hasard_att
 22/11/2026 17:50 (rattrapage, calcul sur les tirages d avant);A chauds CI;CI Digital 21H;22/11/2026;14 19 28 47 49 66 74 77 79 88;66 49 62 81 10;2;0,556
 22/11/2026 17:50 (rattrapage, calcul sur les tirages d avant);A chauds CI;CI Digital 23H;22/11/2026;13 17 19 22 33 55 59 77 88 90;73 1 44 11 75;0;0,556
 22/11/2026 17:50 (rattrapage, calcul sur les tirages d avant);A chauds CI;CI Réveil 7h;23/11/2026;9 25 27 55 58 66 75 76 88 89;59 16 22 60 76;1;0,556
-23/11/2026 01:55 (tâche du soir 22/11);A chauds CI;CI Digital 21H;23/11/2026;14 19 28 47 49 66 74 77 79 88;;;0,556
-23/11/2026 01:55 (tâche du soir 22/11);A chauds CI;CI Digital 23H;23/11/2026;13 17 19 22 33 55 59 77 88 90;;;0,556
+23/11/2026 01:55 (tâche du soir 22/11);A chauds CI;CI Digital 21H;23/11/2026;14 19 28 47 49 66 74 77 79 88;65 14 89 60 39;1;0,556
+23/11/2026 01:55 (tâche du soir 22/11);A chauds CI;CI Digital 23H;23/11/2026;13 17 19 22 33 55 59 77 88 90;11 2 6 67 12;0;0,556
 23/11/2026 01:55 (rattrapage, calculé sur les tirages du matin du jour);B signal matin;Togo Million 13h;19/11/2026;13 40 58 85;43 84 61 71 75;0;0,208
 23/11/2026 01:55 (rattrapage, calculé sur les tirages du matin du jour);B signal matin;Togo Super 18h;19/11/2026;13 40 58 85;84 52 34 58 14;1;0,208
 23/11/2026 01:55 (rattrapage, calculé sur les tirages du matin du jour);B signal matin;Togo Kadoo 13h;20/11/2026;(vide);74 40 53 24 63;-;0
@@ -22,3 +22,38 @@ date_enregistrement;experience;jeu;date_tirage;liste;resultat;trouves;hasard_att
 23/11/2026 01:55 (rattrapage, calculé sur les tirages du matin du jour);B signal matin;Togo Sam 13h;21/11/2026;(vide);67 69 56 15 63;-;0
 23/11/2026 01:55 (rattrapage, calculé sur les tirages du matin du jour);B signal matin;Togo Bingo 18h;21/11/2026;(vide);48 23 64 47 68;-;0
 23/11/2026 01:55 (rattrapage, calculé sur les tirages du matin du jour);B signal matin;Togo Détente 16h;22/11/2026;(vide);60 44 19 67 63;-;0
+23/11/2026 21:55;A chauds CI;CI Réveil 7h;24/11/2026;9 25 27 55 58 66 75 76 88 89;17 23 45 27 1;1;0,556
+23/11/2026 21:55;A chauds CI;CI Digital 21H;24/11/2026;14 19 28 47 49 66 74 77 79 88;47 24 3 19 70;2;0,556
+23/11/2026 21:55;B signal matin;Togo Diamant 13h;23/11/2026;34 79;1 46 15 43 6;0;0,109
+23/11/2026 21:55;B signal matin;Togo Gold 18h;23/11/2026;34 79;66 74 85 80 15;0;0,109
+24/11/2026 23:55 (liste calculée sur les tirages avant le 23H, enregistrée après publication);A chauds CI;CI Digital 23H;24/11/2026;13 17 19 22 33 55 59 77 88 90;49 33 61 54 29;1;0,556
+24/11/2026 23:55;A chauds CI;CI Réveil 7h;25/11/2026;9 25 27 55 58 66 75 76 88 89;24 84 60 5 48;0;0,556
+24/11/2026 23:55;A chauds CI;CI Digital 21H;25/11/2026;14 19 28 47 49 66 74 77 79 88;74 88 16 22 42;2;0,556
+24/11/2026 23:55;A chauds CI;CI Digital 23H;25/11/2026;13 17 19 22 33 55 59 77 88 90;57 22 58 29 71;1;0,556
+26/11/2026 07:40 (rattrapage, calcul sur les tirages jusqu au 25/11);A chauds CI;CI Réveil 7h;26/11/2026;9 25 27 55 58 66 75 76 88 89;86 4 1 73 9;1;0,556
+26/11/2026 07:40 (rattrapage, calculé sur les tirages du matin du jour);B signal matin;Togo Cash 13h;24/11/2026;9 10 45 54 55 90;45 30 36 47 49;1;0,298
+26/11/2026 07:40 (rattrapage, calculé sur les tirages du matin du jour);B signal matin;Togo Boom 18h;24/11/2026;9 10 45 54 55 90;19 57 51 50 22;0;0,298
+26/11/2026 07:40 (rattrapage, calculé sur les tirages du matin du jour);B signal matin;Togo Benz 13h;25/11/2026;42 87;;;0,109
+26/11/2026 07:40 (rattrapage, calculé sur les tirages du matin du jour);B signal matin;Togo Prestige 18h;25/11/2026;42 87;26 53 85 64 60;0;0,109
+26/11/2026 07:40 (tâche du soir 25/11, lancée en retard);A chauds CI;CI Digital 21H;26/11/2026;14 19 28 47 49 66 74 77 79 88;48 78 65 3 18;0;0,556
+26/11/2026 07:40 (tâche du soir 25/11, lancée en retard);A chauds CI;CI Digital 23H;26/11/2026;13 17 19 22 33 55 59 77 88 90;67 45 38 36 44;0;0,556
+26/11/2026 07:40 (tâche du soir 25/11, lancée en retard);A chauds CI;CI Réveil 7h;27/11/2026;9 25 27 55 58 66 75 76 88 89;9 1 59 19 80;1;0,556
+26/11/2026 21:55;A chauds CI;CI Digital 21H;27/11/2026;14 19 28 47 49 66 74 77 79 88;28 16 21 27 51;1;0,556
+27/11/2026 tâche du soir (lancée 28/11 00:10) (rattrapage, calculé sur les tirages du matin du jour);B signal matin;Togo Million 13h;26/11/2026;(vide);23 66 81 32 55;-;0
+27/11/2026 tâche du soir (lancée 28/11 00:10) (rattrapage, calculé sur les tirages du matin du jour);B signal matin;Togo Super 18h;26/11/2026;(vide);27 64 70 68 63;-;0
+27/11/2026 tâche du soir (lancée 28/11 00:10) (liste calculée sur les tirages avant le 23H, enregistrée après publication);A chauds CI;CI Digital 23H;27/11/2026;13 17 19 22 33 55 59 77 88 90;69 48 10 53 35;0;0,556
+27/11/2026 tâche du soir (lancée 28/11 00:10);A chauds CI;CI Réveil 7h;28/11/2026;9 25 27 55 58 66 75 76 88 89;2 58 8 39 61;1;0,556
+27/11/2026 tâche du soir (lancée 28/11 00:10);A chauds CI;CI Digital 21H;28/11/2026;14 19 28 47 49 66 74 77 79 88;1 28 85 62 68;1;0,556
+27/11/2026 tâche du soir (lancée 28/11 00:10);A chauds CI;CI Digital 23H;28/11/2026;13 17 19 22 33 55 59 77 88 90;82 25 87 53 65;0;0,556
+29/11/2026 18:30 (tâche du soir 28/11, lancée en retard) (rattrapage, calcul sur les tirages jusqu au 28/11);A chauds CI;CI Réveil 7h;29/11/2026;9 25 27 55 58 66 75 76 88 89;76 66 11 43 75;3;0,556
+29/11/2026 18:30 (tâche du soir 28/11, lancée en retard);A chauds CI;CI Digital 21H;29/11/2026;14 19 28 47 49 66 74 77 79 88;74 78 75 82 70;1;0,556
+29/11/2026 18:30 (tâche du soir 28/11, lancée en retard);A chauds CI;CI Digital 23H;29/11/2026;13 17 19 22 33 55 59 77 88 90;37 17 9 46 7;1;0,556
+29/11/2026 18:30 (tâche du soir 28/11, lancée en retard);A chauds CI;CI Réveil 7h;30/11/2026;9 25 27 55 58 66 75 76 88 89;69 7 5 30 36;0;0,556
+29/11/2026 18:30 (tâche du soir 28/11, lancée en retard) (calculé sur les tirages du matin du jour : D00H, D08H, Réveil 7h, pas de Matinal le dimanche);B signal matin;Togo Détente 16h;29/11/2026;22 31 67 76;;;0,208
+01/12/2026 21:30 (tâche du soir 30/11, lancée le 01/12) (rattrapage, calcul sur les tirages d avant);A chauds CI;CI Digital 21H;30/11/2026;14 19 28 47 49 66 74 77 79 88;88 27 47 24 36;2;0,556
+01/12/2026 21:30 (tâche du soir 30/11, lancée le 01/12) (rattrapage, calcul sur les tirages d avant);A chauds CI;CI Digital 23H;30/11/2026;13 17 19 22 33 55 59 77 88 90;34 26 56 29 87;0;0,556
+01/12/2026 21:30 (tâche du soir 30/11, lancée le 01/12) (rattrapage, calcul sur les tirages d avant);A chauds CI;CI Réveil 7h;01/12/2026;9 25 27 55 58 66 75 76 88 89;51 32 90 2 79;0;0,556
+01/12/2026 21:30 (tâche du soir 30/11, lancée le 01/12) (rattrapage, calcul sur les tirages d avant);A chauds CI;CI Digital 21H;01/12/2026;14 19 28 47 49 66 74 77 79 88;69 58 84 26 18;0;0,556
+01/12/2026 21:30;A chauds CI;CI Digital 23H;01/12/2026;13 17 19 22 33 55 59 77 88 90;;;0,556
+01/12/2026 21:30;A chauds CI;CI Réveil 7h;02/12/2026;9 25 27 55 58 66 75 76 88 89;;;0,556
+01/12/2026 21:30;A chauds CI;CI Digital 21H;02/12/2026;14 19 28 47 49 66 74 77 79 88;;;0,556

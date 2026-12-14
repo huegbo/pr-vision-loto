@@ -1,0 +1,2801 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>LotoStats Mobile — Archives &amp; Statistiques Loto</title>
+  <meta name="description" content="Analyse statistique et archives historiques des tirages de loto (Bénin, Togo, Cameroun, Côte d'Ivoire, Ghana, Italie) à partir de loto-data.js." />
+  <meta property="og:title" content="LotoStats Mobile — Archives &amp; Statistiques Loto" />
+  <meta property="og:description" content="Archives, retards, tableau analytique, combinaisons fréquentes et synchrones à partir de vos données loto-data.js." />
+  <meta property="og:type" content="website" />
+  <style>
+    :root {
+      --bg: #F5F7FA;
+      --surface: #FFFFFF;
+      --surface-alt: #F8FAFC;
+      --border: #E2E8F0;
+      --border-strong: #CBD5E1;
+      --text: #0F172A;
+      --text-muted: #475569;
+      --text-soft: #64748B;
+      --accent: #1D4ED8;
+      --accent-dark: #1E3A8A;
+      --accent-soft: #EFF6FF;
+      --amber: #B45309;
+      --amber-bg: #FEF3C7;
+      --amber-border: #F59E0B;
+      --emerald: #047857;
+      --emerald-bg: #ECFDF5;
+      --radius: 14px;
+      --radius-sm: 10px;
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --header-h: 52px;
+      --nav-h: 60px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      padding-top: var(--header-h);
+      padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 16px);
+      min-height: 100vh;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+      touch-action: manipulation;
+    }
+
+    button:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+      font-family: var(--font-mono);
+    }
+
+    /* Header (<= 52px) */
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: var(--header-h);
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      gap: 8px;
+    }
+
+    .topbar-inner {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .game-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: 10px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border-strong);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      max-width: 240px;
+      white-space: nowrap;
+    }
+
+    .game-trigger-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .icon-btn:active {
+      background: var(--surface-alt);
+      transform: scale(0.98);
+    }
+
+    /* Main Container */
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 12px 24px;
+    }
+
+    /* Country & Game Quick Selector Bar */
+    .selector-strip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .selector-row-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-soft);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .scroll-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+
+    .scroll-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .seg-btn {
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+    }
+
+    .seg-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .seg-btn:active {
+      transform: scale(0.98);
+    }
+
+    .games-row {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .demo-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      color: #78350F;
+    }
+
+    .demo-banner-btn {
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 8px;
+      background: #78350F;
+      color: #FFFFFF;
+      font-weight: 600;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    /* Cards & Layout */
+    .grid-desktop {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 900px) {
+      .container {
+        padding: 16px 20px 32px;
+      }
+      .grid-desktop-2 {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+        align-items: start;
+      }
+      .span-2 {
+        grid-column: span 2;
+      }
+      .hide-desktop {
+        display: none !important;
+      }
+    }
+
+    @media (max-width: 899px) {
+      .hide-mobile {
+        display: none !important;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+
+    .meta-line {
+      font-size: 12.5px;
+      color: var(--text-soft);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Lottery Balls */
+    .balls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ball {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 16px;
+      font-variant-numeric: tabular-nums;
+      background: var(--accent);
+      color: #FFFFFF;
+      flex-shrink: 0;
+      box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.18);
+    }
+
+    .ball-sm {
+      width: 34px;
+      height: 34px;
+      font-size: 13px;
+    }
+
+    .ball-machine {
+      background: #475569;
+      color: #FFFFFF;
+    }
+
+    .ball-amber {
+      background: var(--amber);
+      color: #FFFFFF;
+    }
+
+    .ball-match {
+      background: var(--emerald);
+      color: #FFFFFF;
+      box-shadow: 0 0 0 2px #A7F3D0;
+    }
+
+    .ball-outline {
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      box-shadow: none;
+    }
+
+    .ball-muted {
+      background: #F1F5F9;
+      color: #94A3B8;
+      border: 1px dashed #CBD5E1;
+      box-shadow: none;
+      text-decoration: line-through;
+    }
+
+    /* Sub-tabs */
+    .subtabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 4px;
+      background: #EEF2F6;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+
+    .subtabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .subtab {
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
+      flex: 1 0 auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .subtab.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+
+    /* Action Buttons */
+    .btn {
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      white-space: nowrap;
+      transition: background-color 0.15s, transform 0.1s;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .btn-secondary {
+      background: var(--surface-alt);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--accent);
+      padding: 0 12px;
+    }
+
+    /* Inputs */
+    .input {
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 14px;
+      width: 100%;
+    }
+
+    /* Lists & Tables */
+    .stat-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .stat-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      min-height: 54px;
+    }
+
+    .stat-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .stat-row-main {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .stat-row-info {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .stat-row-title {
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    .stat-row-sub {
+      font-size: 12px;
+      color: var(--text-soft);
+    }
+
+    .stat-row-metric {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .metric-val {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--text);
+    }
+
+    .metric-val.warn {
+      color: var(--amber);
+    }
+
+    .metric-sub {
+      font-size: 11.5px;
+      color: var(--text-soft);
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      background: var(--surface);
+    }
+
+    th {
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      font-weight: 600;
+      text-align: left;
+      padding: 0;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    th .th-btn {
+      width: 100%;
+      min-height: 44px;
+      padding: 8px 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-weight: 600;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      text-align: left;
+    }
+
+    th .th-static {
+      display: block;
+      padding: 11px 10px;
+      font-size: 12.5px;
+    }
+
+    td {
+      padding: 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .cell-num {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .cell-highlight {
+      background: var(--emerald-bg);
+      color: var(--emerald);
+      border-radius: 6px;
+    }
+
+    /* Checker Slots */
+    .slots-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .slot-btn {
+      min-height: 52px;
+      border-radius: 12px;
+      border: 1.5px dashed var(--border-strong);
+      background: var(--surface-alt);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 17px;
+      color: var(--text-soft);
+    }
+
+    .slot-btn.filled {
+      border-style: solid;
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #FFFFFF;
+    }
+
+    /* 1-90 Touch Pad */
+    .numpad-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+    }
+
+    @media (min-width: 540px) {
+      .numpad-grid {
+        grid-template-columns: repeat(10, 1fr);
+      }
+    }
+
+    .pad-cell {
+      min-height: 44px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pad-cell.selected {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+      font-weight: 700;
+    }
+
+    /* Bottom Navigation (58px + safe area) */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px));
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      z-index: 40;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      align-items: stretch;
+    }
+
+    @media (min-width: 900px) {
+      .bottom-nav {
+        max-width: 760px;
+        left: 50%;
+        transform: translateX(-50%);
+        bottom: 12px;
+        height: 58px;
+        padding-bottom: 0;
+        border: 1px solid var(--border-strong);
+        border-radius: 16px;
+        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+      }
+      body {
+        padding-bottom: 88px;
+      }
+    }
+
+    .nav-item {
+      min-height: 44px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      color: var(--text-soft);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 2px;
+    }
+
+    .nav-item svg {
+      width: 20px;
+      height: 20px;
+      stroke-width: 2;
+    }
+
+    .nav-item.active {
+      color: var(--accent);
+    }
+
+    /* Modal / Bottom Sheet */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 60;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .sheet-backdrop.open {
+      display: flex;
+    }
+
+    @media (min-width: 700px) {
+      .sheet-backdrop {
+        align-items: center;
+        padding: 20px;
+      }
+    }
+
+    .sheet {
+      width: 100%;
+      max-width: 580px;
+      max-height: 85vh;
+      background: var(--surface);
+      border-radius: 20px 20px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 -8px 30px rgba(15, 23, 42, 0.16);
+    }
+
+    @media (min-width: 700px) {
+      .sheet {
+        border-radius: 18px;
+      }
+    }
+
+    .sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sheet-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .sheet-body {
+      padding: 16px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .sheet-footer {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      background: var(--surface);
+    }
+
+    /* Mandatory Disclaimer */
+    .disclaimer {
+      margin-top: 14px;
+      padding: 12px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 13px;
+      color: var(--text-muted);
+      text-align: center;
+      font-weight: 500;
+    }
+
+    .empty-state {
+      padding: 24px 16px;
+      text-align: center;
+      color: var(--text-soft);
+      font-size: 14px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    @media (min-width: 540px) {
+      .kpi-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .kpi-box {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      color: var(--text-soft);
+    }
+
+    .kpi-val {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+      margin-top: 2px;
+    }
+
+    .filter-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .tabellone-row {
+      display: grid;
+      grid-template-columns: 58px repeat(5, 1fr);
+      gap: 6px;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tabellone-row:last-child {
+      border-bottom: none;
+    }
+
+    .tabellone-delay {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <!-- Sticky Top Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">LotoStats</div>
+      <button type="button" class="game-trigger" id="openSelectorBtn" aria-label="Choisir le pays et le jeu">
+        <span class="game-trigger-label" id="topGameLabel">Chargement...</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <div class="topbar-actions">
+        <label for="fileImportInput" class="icon-btn" title="Importer votre fichier loto-data.js">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <span class="hide-mobile">loto-data.js</span>
+        </label>
+        <input type="file" id="fileImportInput" accept=".js,.json,.txt" class="hidden" />
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="container">
+    <!-- Quick Country & Game Selector -->
+    <section class="selector-strip" aria-label="Sélection du pays et du jeu">
+      <div class="selector-row-label">
+        <span>1. Pays</span>
+        <span id="dataSourceMeta"></span>
+      </div>
+      <div class="scroll-row" id="countryTabs"></div>
+      <div class="games-row">
+        <div class="selector-row-label">
+          <span>2. Jeu</span>
+          <span id="gameMetaCount"></span>
+        </div>
+        <div class="scroll-row" id="gameTabs"></div>
+      </div>
+    </section>
+
+    <div id="demoBanner" class="demo-banner hidden">
+      <span>Données de démonstration affichées. Placez votre fichier <strong>loto-data.js</strong> à côté de cette page ou importez-le directement.</span>
+      <button type="button" class="demo-banner-btn" data-action="trigger-import">Importer loto-data.js</button>
+    </div>
+
+    <!-- Active View Container -->
+    <div id="viewRoot"></div>
+
+    <!-- Mandatory Disclaimer -->
+    <footer class="disclaimer" role="note">
+      Observation du passé uniquement, les tirages sont indépendants.
+    </footer>
+  </main>
+
+  <!-- Fixed Bottom Navigation -->
+  <nav class="bottom-nav" aria-label="Navigation principale">
+    <button type="button" class="nav-item active" data-tab="home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span>Accueil</span>
+    </button>
+    <button type="button" class="nav-item" data-tab="archives">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <span>Archives</span>
+    </button>
+    <button type="button" class="nav-item" data-tab="analytique">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M3 3v18h18"/><rect x="7" y="10" width="3" height="7"/><rect x="12" y="6" width="3" height="11"/><rect x="17" y="13" width="3" height="4"/></svg>
+      <span>Analytique</span>
+    </button>
+    <button type="button" class="nav-item" data-tab="combinaisons">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="8" cy="8" r="4"/><circle cx="16" cy="8" r="4"/><circle cx="12" cy="16" r="4"/></svg>
+      <span>Combinaisons</span>
+    </button>
+    <button type="button" class="nav-item" data-tab="synchrones">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+      <span>Synchrones</span>
+    </button>
+  </nav>
+
+  <!-- Modal / Bottom Sheet for Country & Game Selector or Number Picker -->
+  <div class="sheet-backdrop" id="modalBackdrop" aria-hidden="true">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="sheet-header">
+        <h2 class="sheet-title" id="modalTitle">Sélection</h2>
+        <button type="button" class="icon-btn" id="modalCloseBtn" aria-label="Fermer">✕</button>
+      </div>
+      <div class="sheet-body" id="modalBody"></div>
+      <div class="sheet-footer" id="modalFooter"></div>
+    </div>
+  </div>
+
+  <!-- External Data File (when placed next to this HTML file) -->
+  <script src="loto-data.js"></script>
+<script>
+/* Adaptateur : transforme tes tables loto-data.js (id|JJ/MM|AAAA|...) au format attendu par cette appli */
+(function(){
+var D=window.LOTO_DATA||{};
+var PAYS={
+ benin:{nom:'🇧🇯 Bénin',raw:'RAW_BENIN_ALL'},
+ cameroun:{nom:'🇨🇲 Cameroun',raw:'RAW_CAMEROUN_ALL'},
+ ghana:{nom:'🇬🇭 Ghana',raw:'RAW_GHANA_ALL'},
+ togo:{nom:'🇹🇬 Togo',games:[["MATINAL LUNDI (9h)", "MATINAL_LUNDI"], ["MATINAL MARDI (9h)", "MATINAL_MARDI"], ["MATINAL MERCREDI (9h)", "MATINAL_MERCREDI"], ["MATINAL JEUDI (9h)", "MATINAL_JEUDI"], ["MATINAL VENDREDI (9h)", "MATINAL_VENDREDI"], ["MATINAL SAMEDI (9h)", "MATINAL_SAMEDI"], ["DIAMANT (13h)", "DIAMANT"], ["GOLD (18h)", "GOLD"], ["CASH (13h)", "CASH"], ["BOOM (18h)", "BOOM"], ["BENZ (13h)", "STR"], ["PRESTIGE (18h)", "PRESTIGE"], ["MILLION (13h)", "MILLION"], ["SUPER (18h)", "SUPER"], ["KADOO (13h)", "KADOO"], ["KING (18h)", "KING"], ["SAM (13h)", "SAM"], ["BINGO (18h)", "BINGO"], ["DETENTE (16h)", "DETENTE"]]},
+ ci:{nom:'🇨🇮 Côte d\'Ivoire',games:[["REVEIL 07H", "CI_REVEIL_07H"], ["REVEIL 08H", "CI_REVEIL_08H"], ["SW1H", "CI_SW1H"], ["SW3H", "CI_SW3H"], ["SOUTRA", "CI_SOUTRA"], ["DIAMANT", "CI_DIAMANT"], ["MOAYE", "CI_MOAYE"], ["AFTERWORK", "CI_AFTERWORK"], ["DIGITAL21H", "CI_DIGITAL21H"], ["DIGITAL22H", "CI_DIGITAL22H"], ["DIGITAL23H", "CI_DIGITAL23H"], ["SIKA", "CI_SIKA"], ["PREMIERE HEURE", "CI_PREMIERE_HEURE"], ["FORTUNE", "CI_FORTUNE"], ["BARAKA", "CI_BARAKA"], ["KADO", "CI_KADO"], ["PRIVILEGE", "CI_PRIVILEGE"], ["MONNI", "CI_MONNI"], ["CASH", "CI_CASH"], ["SOLUTION", "CI_SOLUTION"], ["WARI", "CI_WARI"], ["MONDAY SPECIAL", "CI_MONDAY_SPECIAL"], ["LUCKY TUESDAY", "CI_LUCKY_TUESDAY"], ["MIDWEEK", "CI_MIDWEEK"], ["FORTUNE THURSDAY", "CI_FORTUNE_THURSDAY"], ["FRIDAY BONANZA", "CI_FRIDAY_BONANZA"], ["NATIONAL2", "CI_NATIONAL2"], ["DAYOFF", "CI_DAYOFF"], ["NUIT ETOILEE", "CI_NUIT_ETOILEE"], ["BENEDICTION", "CI_BENEDICTION"], ["PRESTIGE", "CI_PRESTIGE"], ["AWALE", "CI_AWALE"], ["ESPOIR", "CI_ESPOIR"], ["REVEIL", "CI_REVEIL"], ["ETOILE", "CI_ETOILE"], ["AKWABA", "CI_AKWABA"], ["MATINALE", "CI_MATINALE"], ["EMERGENCE", "CI_EMERGENCE"], ["SOLEIL", "CI_SOLEIL"]]},
+ italie:{nom:'🇮🇹 Italie',games:[["Bari", "IT_BARI"], ["Cagliari", "IT_CAGLIARI"], ["Firenze", "IT_FIRENZE"], ["Genova", "IT_GENOVA"], ["Milano", "IT_MILANO"], ["Napoli", "IT_NAPOLI"], ["Palermo", "IT_PALERMO"], ["Roma", "IT_ROMA"], ["Torino", "IT_TORINO"], ["Venezia", "IT_VENEZIA"], ["Nazionale", "IT_NAZIONALE"]]}
+};
+var f2=function(v){return String(v).padStart(2,'0');};
+var out={META:{}};
+function add(pk,jeu,r){
+  var slug=pk.toUpperCase()+'_'+jeu.toUpperCase().replace(/[^A-Z0-9]+/g,'_').replace(/^_|_$/g,'');
+  var key='RAW_'+slug;
+  if(!out[key]){out[key]=[];out.META[slug]={country:pk,label:jeu};}
+  out[key].push(r.y+'-'+r.d.slice(3,5)+'-'+r.d.slice(0,2)+';'+r.n.join(',')+(r.m?'|'+r.m.join(','):''));
+}
+Object.keys(PAYS).forEach(function(pk){
+  var P=PAYS[pk];
+  if(P.games){
+    P.games.forEach(function(g){
+      (D['RAW_'+g[1]]||'').trim().split('\n').filter(function(x){return x.trim();}).forEach(function(l){
+        var p=l.split('|'),n=[3,4,5,6,7].map(function(i){return +p[i];}).filter(isFinite);
+        var m=p.slice(9).filter(function(v){return v!==undefined&&v!=='';}).map(Number);
+        if(n.length===5)add(pk,g[0],{d:p[1],y:+p[2],n:n,m:m.length===5?m:null});
+      });
+    });
+  }else{
+    (D[P.raw]||'').trim().split('\n').filter(function(x){return x.trim();}).forEach(function(l){
+      var p=l.split('|'),n=[4,5,6,7,8].map(function(i){return +p[i];}).filter(isFinite);
+      var m=[9,10,11,12,13].map(function(i){return p[i];}).filter(function(v){return v!==undefined&&v!=='';}).map(Number);
+      if(n.length===5)add(pk,p[1],{d:p[2],y:+p[3],n:n,m:m.length===5?m:null});
+    });
+  }
+});
+Object.keys(out).forEach(function(k){if(Array.isArray(out[k]))out[k]=out[k].join('\n');});
+window.LOTO_DATA=out;
+})();
+</script>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =========================================================
+         1. CONFIGURATION DES PAYS & DÉCOUVERTE DES JEUX
+         ========================================================= */
+      var COUNTRIES = [
+        { id: 'benin', label: 'Bénin', keywords: ['BENIN', 'LNB', 'FORTUNA', 'STAR', 'CIVIC', 'ESPACE', 'CHANCE', 'AZUR'] },
+        { id: 'togo', label: 'Togo', keywords: ['TOGO', 'LONATO', 'BENZ', 'KADOO', 'SAM', 'BOOM', 'AKWABA'] },
+        { id: 'cameroun', label: 'Cameroun', keywords: ['CAMEROUN', 'CAM_', 'MBOA', 'SUPER_590', 'LOTO_590', 'KMER'] },
+        { id: 'ci', label: "Côte d'Ivoire", keywords: ['CI_', 'CIV_', 'LONACI', 'BONHEUR', '10H', '13H', '16H', '18H', '21H', '23H'] },
+        { id: 'ghana', label: 'Ghana', keywords: ['GHANA', 'NLA', 'MONDAY', 'LUCKY', 'MIDWEEK', 'FORTUNE', 'FRIDAY', 'NATIONAL', 'MSP', 'VAG'] },
+        { id: 'italie', label: 'Italie', keywords: ['ITALIE', 'ITALY', 'IT_', 'BARI', 'CAGLIARI', 'FIRENZE', 'GENOVA', 'MILANO', 'NAPOLI', 'PALERMO', 'ROMA', 'TORINO', 'VENEZIA', 'NAZIONALE'] }
+      ];
+
+      var GAME_LABELS = {
+        BENIN_FORTUNA: 'Fortuna',
+        BENIN_STAR: 'Star',
+        BENIN_DIAMANT: 'Diamant',
+        TOGO_BENZ: 'Benz',
+        TOGO_KADOO: 'Kadoo',
+        TOGO_DIAMANT: 'Diamant Togo',
+        CAMEROUN_MBOA: 'Mboa 5/90',
+        CAMEROUN_SUPER_590: 'Super 5/90',
+        CI_BONHEUR_10H: 'Loto Bonheur 10h',
+        CI_BONHEUR_13H: 'Loto Bonheur 13h',
+        CI_BONHEUR_16H: 'Loto Bonheur 16h',
+        CI_BONHEUR_18H: 'Loto Bonheur 18h',
+        GHANA_MONDAY_SPECIAL: 'Monday Special',
+        GHANA_LUCKY_TUESDAY: 'Lucky Tuesday',
+        GHANA_MIDWEEK: 'Midweek',
+        GHANA_FORTUNE_THURSDAY: 'Fortune Thursday',
+        GHANA_FRIDAY_BONANZA: 'Friday Bonanza',
+        GHANA_NATIONAL_WEEKLY: 'National Weekly',
+        ITALIE_BARI: 'Bari',
+        ITALIE_CAGLIARI: 'Cagliari',
+        ITALIE_FIRENZE: 'Firenze',
+        ITALIE_GENOVA: 'Genova',
+        ITALIE_MILANO: 'Milano',
+        ITALIE_NAPOLI: 'Napoli',
+        ITALIE_PALERMO: 'Palermo',
+        ITALIE_ROMA: 'Roma',
+        ITALIE_TORINO: 'Torino',
+        ITALIE_VENEZIA: 'Venezia',
+        ITALIE_NAZIONALE: 'Nazionale'
+      };
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function pad2(n) {
+        return n < 10 ? '0' + n : String(n);
+      }
+
+      function formatGameName(slug) {
+        if (GAME_LABELS[slug]) return GAME_LABELS[slug];
+        var cleaned = slug
+          .replace(/^(BENIN|TOGO|CAMEROUN|CAM|CI|CIV|GHANA|ITALIE|ITALY|IT)_/i, '')
+          .replace(/_/g, ' ')
+          .toLowerCase();
+        return cleaned.replace(/\b\w/g, function (c) { return c.toUpperCase(); });
+      }
+
+      function inferCountryId(slug) {
+        var upper = slug.toUpperCase();
+        // 1. Préfixes explicites de pays / opérateurs
+        if (upper.indexOf('TOGO') !== -1 || upper.indexOf('LONATO') !== -1) return 'togo';
+        if (upper.indexOf('BENIN') !== -1 || upper.indexOf('LNB') !== -1) return 'benin';
+        if (upper.indexOf('CAMEROUN') !== -1 || upper.indexOf('CAM_') === 0 || upper.indexOf('MBOA') !== -1) return 'cameroun';
+        if (upper.indexOf('COTE') !== -1 || upper.indexOf('CI_') === 0 || upper.indexOf('CIV_') === 0 || upper.indexOf('LONACI') !== -1) return 'ci';
+        if (upper.indexOf('GHANA') !== -1 || upper.indexOf('NLA') !== -1) return 'ghana';
+        if (upper.indexOf('ITALIE') !== -1 || upper.indexOf('ITALY') !== -1 || upper.indexOf('IT_') === 0) return 'italie';
+        // 2. Mots-clés de jeux
+        if (upper.indexOf('BENZ') !== -1 || upper.indexOf('KADOO') !== -1) return 'togo';
+        if (upper.indexOf('FORTUNA') !== -1 || upper.indexOf('STAR') !== -1) return 'benin';
+        if (upper.indexOf('590') !== -1) return 'cameroun';
+        if (upper.indexOf('BONHEUR') !== -1) return 'ci';
+        if (upper.indexOf('MONDAY') !== -1 || upper.indexOf('LUCKY') !== -1 || upper.indexOf('MIDWEEK') !== -1 || upper.indexOf('FORTUNE') !== -1 || upper.indexOf('FRIDAY') !== -1 || upper.indexOf('NATIONAL') !== -1) return 'ghana';
+        for (var i = 0; i < COUNTRIES.length; i++) {
+          var c = COUNTRIES[i];
+          for (var k = 0; k < c.keywords.length; k++) {
+            if (upper.indexOf(c.keywords[k]) !== -1) return c.id;
+          }
+        }
+        return 'autres';
+      }
+
+      /* =========================================================
+         2. PARSEUR UNIVERSEL POUR window.LOTO_DATA.RAW_<JEU>
+         ========================================================= */
+      function parseDateStr(raw) {
+        if (!raw) return null;
+        var s = String(raw).trim();
+        var y, m, d;
+        var iso = s.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/);
+        if (iso) {
+          y = parseInt(iso[1], 10);
+          m = parseInt(iso[2], 10);
+          d = parseInt(iso[3], 10);
+        } else {
+          var fr = s.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})/);
+          if (fr) {
+            d = parseInt(fr[1], 10);
+            m = parseInt(fr[2], 10);
+            y = parseInt(fr[3], 10);
+            if (y < 100) y += 2000;
+          }
+        }
+        if (!y || m < 1 || m > 12 || d < 1 || d > 31) return null;
+        return {
+          iso: y + '-' + pad2(m) + '-' + pad2(d),
+          fr: pad2(d) + '/' + pad2(m) + '/' + y,
+          intVal: y * 10000 + m * 100 + d,
+          y: y,
+          m: m,
+          d: d
+        };
+      }
+
+      function extractNumbersFromToken(val) {
+        if (Array.isArray(val)) {
+          var out = [];
+          for (var i = 0; i < val.length; i++) {
+            var n = parseInt(val[i], 10);
+            if (n >= 1 && n <= 90) out.push(n);
+          }
+          return out;
+        }
+        var matches = String(val || '').match(/\d+/g);
+        if (!matches) return [];
+        var nums = [];
+        for (var j = 0; j < matches.length; j++) {
+          var v = parseInt(matches[j], 10);
+          if (v >= 1 && v <= 90) nums.push(v);
+        }
+        return nums;
+      }
+
+      function parseRawDataset(raw) {
+        var rows = [];
+        if (typeof raw === 'string') {
+          rows = raw.split(/\r?\n/);
+        } else if (Array.isArray(raw)) {
+          rows = raw;
+        } else {
+          return [];
+        }
+
+        var draws = [];
+        for (var i = 0; i < rows.length; i++) {
+          var item = rows[i];
+          if (!item) continue;
+
+          var dateObj = null;
+          var nums = [];
+          var machine = [];
+
+          if (typeof item === 'string') {
+            var line = item.trim();
+            if (!line || line.charAt(0) === '#') continue;
+
+            // Cherche la date en début de ligne
+            var dateMatch = line.match(/^(\d{4}[-/.]\d{1,2}[-/.]\d{1,2}|\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4})/);
+            if (!dateMatch) continue;
+            dateObj = parseDateStr(dateMatch[1]);
+            if (!dateObj) continue;
+
+            var rest = line.slice(dateMatch[0].length).replace(/^[;,\t|\s]+/, '');
+            var segments = rest.split('|');
+            if (segments.length >= 2) {
+              nums = extractNumbersFromToken(segments[0]).slice(0, 5);
+              machine = extractNumbersFromToken(segments[1]).slice(0, 5);
+            } else {
+              var semi = rest.split(';');
+              if (semi.length === 2 && (semi[0].indexOf(',') !== -1 || semi[0].indexOf('-') !== -1 || semi[0].indexOf(' ') !== -1)) {
+                nums = extractNumbersFromToken(semi[0]).slice(0, 5);
+                machine = extractNumbersFromToken(semi[1]).slice(0, 5);
+              } else {
+                var allNums = extractNumbersFromToken(rest);
+                nums = allNums.slice(0, 5);
+                if (allNums.length >= 10) machine = allNums.slice(5, 10);
+              }
+            }
+          } else if (Array.isArray(item)) {
+            dateObj = parseDateStr(item[0]);
+            if (!dateObj) continue;
+            if (Array.isArray(item[1])) {
+              nums = extractNumbersFromToken(item[1]).slice(0, 5);
+              if (item[2]) machine = extractNumbersFromToken(item[2]).slice(0, 5);
+            } else {
+              var flat = extractNumbersFromToken(item.slice(1));
+              nums = flat.slice(0, 5);
+              if (flat.length >= 10) machine = flat.slice(5, 10);
+            }
+          } else if (typeof item === 'object') {
+            dateObj = parseDateStr(item.date || item.d || item.jour);
+            if (!dateObj) continue;
+            var rawWin = item.nums || item.numbers || item.boules || item.win || item.winning || item.tirage;
+            if (rawWin) {
+              nums = extractNumbersFromToken(rawWin).slice(0, 5);
+            } else if (item.n1 !== undefined) {
+              nums = extractNumbersFromToken([item.n1, item.n2, item.n3, item.n4, item.n5]);
+            }
+            var rawMach = item.machine || item.mach || item.m;
+            if (rawMach) machine = extractNumbersFromToken(rawMach).slice(0, 5);
+          }
+
+          if (dateObj && nums.length === 5) {
+            draws.push({
+              iso: dateObj.iso,
+              fr: dateObj.fr,
+              intVal: dateObj.intVal,
+              y: dateObj.y,
+              m: dateObj.m,
+              d: dateObj.d,
+              nums: nums,
+              machine: machine.length === 5 ? machine : null
+            });
+          }
+        }
+
+        // Tri du plus récent au plus ancien
+        draws.sort(function (a, b) {
+          return b.intVal - a.intVal;
+        });
+
+        return draws;
+      }
+
+      /* =========================================================
+         3. DONNÉES DE SECOURS SI loto-data.js ABSENT
+         ========================================================= */
+      function ensureDataLoaded() {
+        if (window.LOTO_DATA && Object.keys(window.LOTO_DATA).some(function (k) { return k.indexOf('RAW_') === 0; })) {
+          return;
+        }
+        // Fallback minimal si l'utilisateur ouvre le fichier HTML seul sans loto-data.js à côté
+        function rngFactory(seed) {
+          var s = seed >>> 0;
+          return function () {
+            s = (s * 1664525 + 1013904223) >>> 0;
+            return s / 4294967296;
+          };
+        }
+        function makeDemo(seed, count, stepDays) {
+          var rng = rngFactory(seed);
+          var end = new Date('2026-12-12T12:00:00Z');
+          var lines = [];
+          for (var i = 0; i < count; i++) {
+            var dt = new Date(end.getTime() - i * stepDays * 86400000);
+            var iso = dt.getUTCFullYear() + '-' + pad2(dt.getUTCMonth() + 1) + '-' + pad2(dt.getUTCDate());
+            var pool = [];
+            for (var n = 1; n <= 90; n++) pool.push(n);
+            var w = [];
+            for (var k = 0; k < 5; k++) w.push(pad2(pool.splice(Math.floor(rng() * pool.length), 1)[0]));
+            lines.push(iso + ';' + w.join(';'));
+          }
+          return lines.join('\n');
+        }
+        window.LOTO_DATA = {
+          __IS_DEMO: true,
+          RAW_BENIN_FORTUNA: makeDemo(11, 260, 3),
+          RAW_TOGO_BENZ: makeDemo(22, 260, 3),
+          RAW_CAMEROUN_MBOA: makeDemo(33, 260, 3),
+          RAW_CI_BONHEUR_10H: makeDemo(44, 300, 2),
+          RAW_GHANA_MONDAY_SPECIAL: makeDemo(55, 200, 7),
+          RAW_ITALIE_BARI: makeDemo(66, 320, 2)
+        };
+      }
+
+      /* =========================================================
+         4. MOTEUR STATISTIQUE (AVEC MISE EN CACHE PAR JEU)
+         ========================================================= */
+      var catalog = { countries: [], gamesById: {} };
+      var statsCache = {};
+
+      function buildCatalog() {
+        catalog = { countries: [], gamesById: {} };
+        statsCache = {};
+        var data = window.LOTO_DATA || {};
+        var grouped = {};
+
+        for (var i = 0; i < COUNTRIES.length; i++) {
+          grouped[COUNTRIES[i].id] = [];
+        }
+        grouped.autres = [];
+
+        var keys = Object.keys(data);
+        for (var k = 0; k < keys.length; k++) {
+          var key = keys[k];
+          if (key.indexOf('RAW_') !== 0) continue;
+          var slug = key.slice(4);
+          var draws = parseRawDataset(data[key]);
+          if (draws.length === 0) continue;
+
+          var countryId = (data.META && data.META[slug] && data.META[slug].country) || inferCountryId(slug);
+          if (!grouped[countryId]) grouped[countryId] = [];
+
+          var label = (data.META && data.META[slug] && data.META[slug].label) || formatGameName(slug);
+          var game = {
+            key: key,
+            slug: slug,
+            label: label,
+            countryId: countryId,
+            draws: draws
+          };
+          grouped[countryId].push(game);
+          catalog.gamesById[key] = game;
+        }
+
+        for (var c = 0; c < COUNTRIES.length; c++) {
+          var cid = COUNTRIES[c].id;
+          if (grouped[cid] && grouped[cid].length > 0) {
+            catalog.countries.push({ id: cid, label: COUNTRIES[c].label, games: grouped[cid] });
+          }
+        }
+        if (grouped.autres.length > 0) {
+          catalog.countries.push({ id: 'autres', label: 'Autres jeux', games: grouped.autres });
+        }
+      }
+
+      function computeGameStats(game) {
+        if (statsCache[game.key]) return statsCache[game.key];
+        var draws = game.draws;
+        var total = draws.length;
+
+        // 1. Statistiques par numéro (1..90) + positions (0..4)
+        var numStats = new Array(91);
+        var posDelays = [new Int32Array(91), new Int32Array(91), new Int32Array(91), new Int32Array(91), new Int32Array(91)];
+        var posMaxDelays = [new Int32Array(91), new Int32Array(91), new Int32Array(91), new Int32Array(91), new Int32Array(91)];
+        var posCounts = [new Int32Array(91), new Int32Array(91), new Int32Array(91), new Int32Array(91), new Int32Array(91)];
+        var posLastIdx = [new Int32Array(91), new Int32Array(91), new Int32Array(91), new Int32Array(91), new Int32Array(91)];
+
+        for (var n = 1; n <= 90; n++) {
+          numStats[n] = {
+            num: n,
+            count: 0,
+            currentDelay: total,
+            maxDelay: 0,
+            avgDelay: total,
+            lastIso: null,
+            lastFr: 'Jamais',
+            _prevIdx: -1
+          };
+          for (var p = 0; p < 5; p++) {
+            posLastIdx[p][n] = -1;
+            posDelays[p][n] = total;
+          }
+        }
+
+        for (var i = 0; i < total; i++) {
+          var d = draws[i];
+          for (var p2 = 0; p2 < 5; p2++) {
+            var val = d.nums[p2];
+            if (val < 1 || val > 90) continue;
+
+            // Global extrait
+            var st = numStats[val];
+            st.count++;
+            if (st._prevIdx === -1) {
+              st.currentDelay = i;
+              st.maxDelay = i;
+              st.lastIso = d.iso;
+              st.lastFr = d.fr;
+            } else {
+              var gap = i - st._prevIdx - 1;
+              if (gap > st.maxDelay) st.maxDelay = gap;
+            }
+            st._prevIdx = i;
+
+            // Par position exacte
+            posCounts[p2][val]++;
+            if (posLastIdx[p2][val] === -1) {
+              posDelays[p2][val] = i;
+              posMaxDelays[p2][val] = i;
+            } else {
+              var pgap = i - posLastIdx[p2][val] - 1;
+              if (pgap > posMaxDelays[p2][val]) posMaxDelays[p2][val] = pgap;
+            }
+            posLastIdx[p2][val] = i;
+          }
+        }
+
+        for (var n2 = 1; n2 <= 90; n2++) {
+          var st2 = numStats[n2];
+          if (st2._prevIdx !== -1) {
+            var tailGap = total - st2._prevIdx - 1;
+            if (tailGap > st2.maxDelay) st2.maxDelay = tailGap;
+            st2.avgDelay = (total - st2.count) / st2.count;
+          } else {
+            st2.maxDelay = total;
+            st2.avgDelay = total;
+          }
+          for (var p3 = 0; p3 < 5; p3++) {
+            if (posLastIdx[p3][n2] !== -1) {
+              var pTail = total - posLastIdx[p3][n2] - 1;
+              if (pTail > posMaxDelays[p3][n2]) posMaxDelays[p3][n2] = pTail;
+            } else {
+              posMaxDelays[p3][n2] = total;
+            }
+          }
+        }
+
+        // 2. Ambes (4005 paires) via tableaux typés
+        var SIZE = 91 * 91;
+        var pairCount = new Int32Array(SIZE);
+        var pairLastIdx = new Int32Array(SIZE);
+        var pairPrevIdx = new Int32Array(SIZE);
+        var pairMaxDelay = new Int32Array(SIZE);
+        pairLastIdx.fill(-1);
+        pairPrevIdx.fill(-1);
+
+        for (var di = 0; di < total; di++) {
+          var s = draws[di].nums.slice().sort(function (a, b) { return a - b; });
+          for (var x = 0; x < 4; x++) {
+            for (var y = x + 1; y < 5; y++) {
+              var key = s[x] * 91 + s[y];
+              pairCount[key]++;
+              if (pairPrevIdx[key] === -1) {
+                pairLastIdx[key] = di;
+                pairMaxDelay[key] = di;
+              } else {
+                var agap = di - pairPrevIdx[key] - 1;
+                if (agap > pairMaxDelay[key]) pairMaxDelay[key] = agap;
+              }
+              pairPrevIdx[key] = di;
+            }
+          }
+        }
+
+        for (var a = 1; a <= 89; a++) {
+          for (var b = a + 1; b <= 90; b++) {
+            var pk = a * 91 + b;
+            if (pairPrevIdx[pk] !== -1) {
+              var pTailGap = total - pairPrevIdx[pk] - 1;
+              if (pTailGap > pairMaxDelay[pk]) pairMaxDelay[pk] = pTailGap;
+            } else {
+              pairMaxDelay[pk] = total;
+            }
+          }
+        }
+
+        // 3. Synchrones (groupes de numéros partageant le même retard actuel)
+        var syncByDelay = {};
+        for (var sn = 1; sn <= 90; sn++) {
+          var cd = numStats[sn].currentDelay;
+          if (cd >= total) continue;
+          if (!syncByDelay[cd]) syncByDelay[cd] = [];
+          syncByDelay[cd].push(sn);
+        }
+        var syncGroups = [];
+        Object.keys(syncByDelay).forEach(function (rStr) {
+          var r = parseInt(rStr, 10);
+          if (syncByDelay[r].length >= 2) {
+            syncGroups.push({
+              delay: r,
+              dateFr: draws[r].fr,
+              nums: syncByDelay[r].slice().sort(function (u, v) { return u - v; })
+            });
+          }
+        });
+        syncGroups.sort(function (g1, g2) { return g2.delay - g1.delay; });
+
+        var result = {
+          total: total,
+          numStats: numStats,
+          posDelays: posDelays,
+          posMaxDelays: posMaxDelays,
+          posCounts: posCounts,
+          pairCount: pairCount,
+          pairLastIdx: pairLastIdx,
+          pairMaxDelay: pairMaxDelay,
+          syncGroups: syncGroups
+        };
+
+        statsCache[game.key] = result;
+        return result;
+      }
+
+      /* =========================================================
+         5. ÉTAT DE L'APPLICATION
+         ========================================================= */
+      var state = {
+        countryId: 'benin',
+        gameKey: '',
+        tab: 'home',
+        // Accueil - Vérificateur 5 numéros
+        checkerNums: [],
+        checkerActiveSlot: 0,
+        // Archives
+        archiveMode: 'balls', // 'balls' | 'table'
+        archiveFilterNums: [],
+        archiveFilterMode: 'all', // 'all' | 'any'
+        archiveYear: '',
+        archiveLimit: 50,
+        // Analytique
+        analytiqueSub: 'tabellone', // 'tabellone' | 'liste' | 'positions' | 'ambe'
+        tabelloneOnlyActive: true,
+        listeSortCol: 'currentDelay',
+        listeSortDir: 'desc',
+        listeDizaine: 'all',
+        posSelected: 0, // 0..4 ou 'matrix'
+        ambeFilterNum: 0,
+        ambeSort: 'delay', // 'delay' | 'count'
+        // Combinaisons
+        combYears: 1, // 1 | 3 | 5
+        combType: 'nums', // 'nums' | 'pairs' | 'triplets'
+        combFilterNum: 0,
+        // Synchrones
+        syncSub: 'retards', // 'retards' | 'co'
+        syncMinSize: 2,
+        syncCoFilterNum: 0
+      };
+
+      function getCurrentCountry() {
+        for (var i = 0; i < catalog.countries.length; i++) {
+          if (catalog.countries[i].id === state.countryId) return catalog.countries[i];
+        }
+        return catalog.countries[0] || null;
+      }
+
+      function getCurrentGame() {
+        if (catalog.gamesById[state.gameKey]) return catalog.gamesById[state.gameKey];
+        var c = getCurrentCountry();
+        if (c && c.games.length > 0) {
+          state.gameKey = c.games[0].key;
+          return c.games[0];
+        }
+        return null;
+      }
+
+      function savePrefs() {
+        try {
+          localStorage.setItem('lotostats_prefs', JSON.stringify({
+            countryId: state.countryId,
+            gameKey: state.gameKey
+          }));
+        } catch (e) {}
+      }
+
+      function loadPrefs() {
+        try {
+          var raw = localStorage.getItem('lotostats_prefs');
+          if (!raw) return;
+          var parsed = JSON.parse(raw);
+          if (parsed.countryId) state.countryId = parsed.countryId;
+          if (parsed.gameKey) state.gameKey = parsed.gameKey;
+        } catch (e) {}
+      }
+
+      /* =========================================================
+         6. RENDU SELECTEUR PAYS / JEU & NAVIGATION
+         ========================================================= */
+      function renderSelectors() {
+        var countryTabsEl = document.getElementById('countryTabs');
+        var gameTabsEl = document.getElementById('gameTabs');
+        var topLabelEl = document.getElementById('topGameLabel');
+        var sourceMetaEl = document.getElementById('dataSourceMeta');
+        var gameMetaEl = document.getElementById('gameMetaCount');
+        var demoBannerEl = document.getElementById('demoBanner');
+
+        var country = getCurrentCountry();
+        if (!country) {
+          countryTabsEl.innerHTML = '';
+          gameTabsEl.innerHTML = '';
+          topLabelEl.textContent = 'Aucune donnée';
+          return;
+        }
+        state.countryId = country.id;
+        var game = getCurrentGame();
+
+        var isDemo = !!(window.LOTO_DATA && window.LOTO_DATA.__IS_DEMO);
+        if (isDemo) demoBannerEl.classList.remove('hidden');
+        else demoBannerEl.classList.add('hidden');
+
+        sourceMetaEl.textContent = isDemo ? 'Mode démo' : 'Source : loto-data.js';
+        gameMetaEl.textContent = game ? (game.draws.length + ' tirages') : '';
+        topLabelEl.textContent = country.label + (game ? ' · ' + game.label : '');
+
+        countryTabsEl.innerHTML = catalog.countries.map(function (c) {
+          var active = c.id === state.countryId ? ' active' : '';
+          return '<button type="button" class="seg-btn' + active + '" data-country="' + escapeHtml(c.id) + '">' + escapeHtml(c.label) + '</button>';
+        }).join('');
+
+        gameTabsEl.innerHTML = country.games.map(function (g) {
+          var active = game && g.key === game.key ? ' active' : '';
+          return '<button type="button" class="seg-btn' + active + '" data-game="' + escapeHtml(g.key) + '">' + escapeHtml(g.label) + '</button>';
+        }).join('');
+      }
+
+      function renderBallsHtml(nums, options) {
+        var opts = options || {};
+        var cls = opts.small ? 'ball ball-sm' : 'ball';
+        var highlightSet = opts.highlightSet || null;
+        var isMachine = !!opts.machine;
+        return '<div class="balls-row">' + nums.map(function (n) {
+          var extra = '';
+          if (isMachine) extra = ' ball-machine';
+          else if (highlightSet && highlightSet[n]) extra = ' ball-match';
+          else if (opts.amber) extra = ' ball-amber';
+          return '<span class="' + cls + extra + '">' + pad2(n) + '</span>';
+        }).join('') + '</div>';
+      }
+
+      /* =========================================================
+         7. VUE ACCUEIL
+         ========================================================= */
+      function renderHome(game, stats) {
+        var latest = game.draws[0];
+        var numList = [];
+        for (var n = 1; n <= 90; n++) numList.push(stats.numStats[n]);
+
+        var overdue = numList.slice().sort(function (a, b) {
+          return b.currentDelay - a.currentDelay || a.num - b.num;
+        }).slice(0, 10);
+
+        var frequent = numList.slice().sort(function (a, b) {
+          return b.count - a.count || a.currentDelay - b.currentDelay;
+        }).slice(0, 10);
+
+        // Vérification de 5 numéros
+        var checkerHtml = renderCheckerSection(game, stats);
+
+        var latestHtml =
+          '<section class="card span-2">' +
+            '<div class="card-header">' +
+              '<h1 class="card-title">Dernier tirage · ' + escapeHtml(game.label) + '</h1>' +
+              '<div class="meta-line"><span>' + escapeHtml(latest.fr) + '</span><span aria-hidden="true">·</span><span>' + stats.total + ' tirages analysés</span></div>' +
+            '</div>' +
+            renderBallsHtml(latest.nums, {}) +
+            (latest.machine ? (
+              '<div style="margin-top:12px;">' +
+                '<div class="meta-line" style="margin-bottom:6px;"><span>Numéros machine</span></div>' +
+                renderBallsHtml(latest.machine, { small: true, machine: true }) +
+              '</div>'
+            ) : '') +
+          '</section>';
+
+        var overdueHtml =
+          '<section class="card">' +
+            '<div class="card-header">' +
+              '<h2 class="card-title">Numéros en retard</h2>' +
+              '<div class="meta-line"><span>Top 10 extraits</span></div>' +
+            '</div>' +
+            '<div class="stat-list">' +
+              overdue.map(function (item) {
+                return '<div class="stat-row">' +
+                  '<div class="stat-row-main">' +
+                    '<span class="ball ball-sm ball-amber">' + pad2(item.num) + '</span>' +
+                    '<div class="stat-row-info">' +
+                      '<span class="stat-row-title">Dernière sortie : ' + escapeHtml(item.lastFr) + '</span>' +
+                      '<span class="stat-row-sub">Retard max historique : ' + item.maxDelay + ' tirages</span>' +
+                    '</div>' +
+                  '</div>' +
+                  '<div class="stat-row-metric">' +
+                    '<div class="metric-val warn">' + item.currentDelay + '</div>' +
+                    '<div class="metric-sub">tirages</div>' +
+                  '</div>' +
+                '</div>';
+              }).join('') +
+            '</div>' +
+          '</section>';
+
+        var freqHtml =
+          '<section class="card">' +
+            '<div class="card-header">' +
+              '<h2 class="card-title">Numéros les plus fréquents</h2>' +
+              '<div class="meta-line"><span>Sur ' + stats.total + ' tirages</span></div>' +
+            '</div>' +
+            '<div class="stat-list">' +
+              frequent.map(function (item) {
+                var pct = ((item.count / stats.total) * 100).toFixed(1);
+                return '<div class="stat-row">' +
+                  '<div class="stat-row-main">' +
+                    '<span class="ball ball-sm">' + pad2(item.num) + '</span>' +
+                    '<div class="stat-row-info">' +
+                      '<span class="stat-row-title">' + pct + ' % des tirages</span>' +
+                      '<span class="stat-row-sub">Retard actuel : ' + item.currentDelay + '</span>' +
+                    '</div>' +
+                  '</div>' +
+                  '<div class="stat-row-metric">' +
+                    '<div class="metric-val">' + item.count + '</div>' +
+                    '<div class="metric-sub">sorties</div>' +
+                  '</div>' +
+                '</div>';
+              }).join('') +
+            '</div>' +
+          '</section>';
+
+        return '<div class="grid-desktop grid-desktop-2">' + latestHtml + checkerHtml + overdueHtml + freqHtml + '</div>';
+      }
+
+      function renderCheckerSection(game, stats) {
+        var slotsHtml = '<div class="slots-row">';
+        for (var i = 0; i < 5; i++) {
+          var val = state.checkerNums[i];
+          slotsHtml += '<button type="button" class="slot-btn' + (val ? ' filled' : '') + '" data-action="open-checker-picker">' +
+            (val ? pad2(val) : '—') +
+          '</button>';
+        }
+        slotsHtml += '</div>';
+
+        var resultsHtml = '';
+        if (state.checkerNums.length > 0) {
+          var selMap = {};
+          for (var j = 0; j < state.checkerNums.length; j++) selMap[state.checkerNums[j]] = true;
+
+          var c5 = 0, c4 = 0, c3 = 0, c2 = 0;
+          var hits = [];
+          for (var d = 0; d < game.draws.length; d++) {
+            var dr = game.draws[d];
+            var m = 0;
+            for (var p = 0; p < 5; p++) {
+              if (selMap[dr.nums[p]]) m++;
+            }
+            if (m === 5) c5++;
+            else if (m === 4) c4++;
+            else if (m === 3) c3++;
+            else if (m === 2) c2++;
+            if (m >= 2) {
+              hits.push({ draw: dr, matchCount: m });
+            }
+          }
+
+          var kpis =
+            '<div class="kpi-grid">' +
+              '<div class="kpi-box"><div class="kpi-label">5/5 (Quinte)</div><div class="kpi-val">' + c5 + '</div></div>' +
+              '<div class="kpi-box"><div class="kpi-label">4/5 (Quaterne)</div><div class="kpi-val">' + c4 + '</div></div>' +
+              '<div class="kpi-box"><div class="kpi-label">3/5 (Terno)</div><div class="kpi-val">' + c3 + '</div></div>' +
+              '<div class="kpi-box"><div class="kpi-label">2/5 (Ambe)</div><div class="kpi-val">' + c2 + '</div></div>' +
+            '</div>';
+
+          var indStats = '<div class="stat-list" style="margin-bottom:10px;">' +
+            state.checkerNums.map(function (num) {
+              var st = stats.numStats[num];
+              return '<div class="stat-row">' +
+                '<div class="stat-row-main">' +
+                  '<span class="ball ball-sm">' + pad2(num) + '</span>' +
+                  '<div class="stat-row-info">' +
+                    '<span class="stat-row-title">' + st.count + ' sorties · Dernière : ' + escapeHtml(st.lastFr) + '</span>' +
+                    '<span class="stat-row-sub">Retard max : ' + st.maxDelay + '</span>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="stat-row-metric">' +
+                  '<div class="metric-val">' + st.currentDelay + '</div>' +
+                  '<div class="metric-sub">retard</div>' +
+                '</div>' +
+              '</div>';
+            }).join('') +
+          '</div>';
+
+          var hitRows = '';
+          if (hits.length === 0) {
+            hitRows = '<div class="empty-state">Aucune occurrence de 2 numéros ou plus ensemble dans cet historique.</div>';
+          } else {
+            hitRows = '<div class="meta-line" style="margin:8px 0;"><span>Derniers tirages avec au moins 2 numéros trouvés (' + hits.length + ')</span></div>' +
+              '<div class="stat-list">' +
+              hits.slice(0, 8).map(function (h) {
+                return '<div class="stat-row">' +
+                  '<div class="stat-row-info" style="min-width:92px;">' +
+                    '<span class="stat-row-title tabular">' + escapeHtml(h.draw.fr) + '</span>' +
+                    '<span class="stat-row-sub">' + h.matchCount + ' numéro' + (h.matchCount > 1 ? 's' : '') + '</span>' +
+                  '</div>' +
+                  renderBallsHtml(h.draw.nums, { small: true, highlightSet: selMap }) +
+                '</div>';
+              }).join('') +
+              '</div>';
+          }
+
+          resultsHtml = kpis + indStats + hitRows;
+        } else {
+          resultsHtml = '<div class="meta-line"><span>Touchez les emplacements ci-dessus pour choisir jusqu\'à 5 numéros (1–90) et vérifier leurs apparitions passées.</span></div>';
+        }
+
+        return '<section class="card span-2">' +
+          '<div class="card-header">' +
+            '<h2 class="card-title">Vérification de 5 numéros</h2>' +
+            '<div style="display:flex;gap:8px;">' +
+              '<button type="button" class="btn btn-primary" data-action="open-checker-picker">Choisir numéros</button>' +
+              (state.checkerNums.length > 0 ? '<button type="button" class="btn btn-secondary" data-action="clear-checker">Vider</button>' : '') +
+            '</div>' +
+          '</div>' +
+          slotsHtml +
+          resultsHtml +
+        '</section>';
+      }
+
+      /* =========================================================
+         8. VUE ARCHIVES (TABLEAU PAR DATE, BOULES, FILTRE)
+         ========================================================= */
+      function renderArchives(game) {
+        var draws = game.draws;
+        var yearsMap = {};
+        for (var i = 0; i < draws.length; i++) yearsMap[draws[i].y] = true;
+        var years = Object.keys(yearsMap).sort(function (a, b) { return b - a; });
+
+        var filterSet = {};
+        for (var f = 0; f < state.archiveFilterNums.length; f++) filterSet[state.archiveFilterNums[f]] = true;
+
+        var filtered = draws.filter(function (d) {
+          if (state.archiveYear && String(d.y) !== state.archiveYear) return false;
+          if (state.archiveFilterNums.length === 0) return true;
+          var matchCount = 0;
+          for (var p = 0; p < 5; p++) {
+            if (filterSet[d.nums[p]]) matchCount++;
+          }
+          if (state.archiveFilterMode === 'all') return matchCount === state.archiveFilterNums.length;
+          return matchCount >= 1;
+        });
+
+        var shown = filtered.slice(0, state.archiveLimit);
+
+        var controls =
+          '<section class="card" style="margin-bottom:12px;">' +
+            '<div class="card-header">' +
+              '<h1 class="card-title">Archives · ' + escapeHtml(game.label) + '</h1>' +
+              '<div class="meta-line"><span>' + filtered.length + ' tirage' + (filtered.length > 1 ? 's' : '') + ' sur ' + draws.length + '</span></div>' +
+            '</div>' +
+            '<div class="subtabs">' +
+              '<button type="button" class="subtab' + (state.archiveMode === 'balls' ? ' active' : '') + '" data-arch-mode="balls">Boules par date</button>' +
+              '<button type="button" class="subtab' + (state.archiveMode === 'table' ? ' active' : '') + '" data-arch-mode="table">Tableau par date</button>' +
+            '</div>' +
+            '<div class="filter-toolbar">' +
+              '<button type="button" class="btn btn-primary" data-action="open-archive-picker">' +
+                (state.archiveFilterNums.length ? 'Numéros (' + state.archiveFilterNums.map(pad2).join(', ') + ')' : 'Filtrer par numéros') +
+              '</button>' +
+              '<select class="input" style="width:auto;min-width:120px;" id="archiveYearSelect" aria-label="Filtrer par année">' +
+                '<option value="">Toutes années</option>' +
+                years.map(function (y) {
+                  return '<option value="' + y + '"' + (state.archiveYear === String(y) ? ' selected' : '') + '>' + y + '</option>';
+                }).join('') +
+              '</select>' +
+              (state.archiveFilterNums.length > 1 ? (
+                '<select class="input" style="width:auto;" id="archiveMatchMode" aria-label="Mode de filtre">' +
+                  '<option value="all"' + (state.archiveFilterMode === 'all' ? ' selected' : '') + '>Contient tous</option>' +
+                  '<option value="any"' + (state.archiveFilterMode === 'any' ? ' selected' : '') + '>Au moins un</option>' +
+                '</select>'
+              ) : '') +
+              ((state.archiveFilterNums.length > 0 || state.archiveYear) ? '<button type="button" class="btn btn-secondary" data-action="reset-archive-filter">Réinitialiser</button>' : '') +
+            '</div>';
+
+        var body = '';
+        if (shown.length === 0) {
+          body = '<div class="empty-state">Aucun tirage ne correspond à ces critères.</div>';
+        } else if (state.archiveMode === 'balls') {
+          body = '<div class="stat-list">' +
+            shown.map(function (d) {
+              return '<div class="stat-row" style="flex-wrap:wrap;">' +
+                '<div class="stat-row-info" style="min-width:105px;">' +
+                  '<span class="stat-row-title tabular">' + escapeHtml(d.fr) + '</span>' +
+                  (d.machine ? '<span class="stat-row-sub">Mach. ' + d.machine.map(pad2).join('-') + '</span>' : '') +
+                '</div>' +
+                renderBallsHtml(d.nums, { small: true, highlightSet: filterSet }) +
+              '</div>';
+            }).join('') +
+          '</div>';
+        } else {
+          body = '<div class="table-wrap"><table>' +
+            '<thead><tr>' +
+              '<th><span class="th-static">Date</span></th>' +
+              '<th><span class="th-static" style="text-align:center;">1er</span></th>' +
+              '<th><span class="th-static" style="text-align:center;">2e</span></th>' +
+              '<th><span class="th-static" style="text-align:center;">3e</span></th>' +
+              '<th><span class="th-static" style="text-align:center;">4e</span></th>' +
+              '<th><span class="th-static" style="text-align:center;">5e</span></th>' +
+            '</tr></thead><tbody>' +
+            shown.map(function (d) {
+              return '<tr>' +
+                '<td class="tabular">' + escapeHtml(d.fr) + '</td>' +
+                d.nums.map(function (n) {
+                  var hl = filterSet[n] ? ' cell-highlight' : '';
+                  return '<td class="cell-num' + hl + '">' + pad2(n) + '</td>';
+                }).join('') +
+              '</tr>';
+            }).join('') +
+          '</tbody></table></div>';
+        }
+
+        var moreBtn = '';
+        if (filtered.length > shown.length) {
+          moreBtn = '<div style="margin-top:14px;text-align:center;">' +
+            '<button type="button" class="btn btn-secondary" style="width:100%;" data-action="archive-more">Afficher 50 tirages suivants (' + (filtered.length - shown.length) + ' restants)</button>' +
+          '</div>';
+        }
+
+        return controls + body + moreBtn + '</section>';
+      }
+
+      /* =========================================================
+         9. VUE TABLEAU ANALYTIQUE (EXTRAIT, POSITIONS, AMBE)
+         ========================================================= */
+      function renderAnalytique(game, stats) {
+        var header =
+          '<section class="card">' +
+            '<div class="card-header">' +
+              '<h1 class="card-title">Tableau analytique · ' + escapeHtml(game.label) + '</h1>' +
+              '<div class="meta-line"><span>Retards par extrait, position et ambe</span></div>' +
+            '</div>' +
+            '<div class="subtabs">' +
+              '<button type="button" class="subtab' + (state.analytiqueSub === 'tabellone' ? ' active' : '') + '" data-ana-sub="tabellone">Tabellone</button>' +
+              '<button type="button" class="subtab' + (state.analytiqueSub === 'liste' ? ' active' : '') + '" data-ana-sub="liste">Extrait 1–90</button>' +
+              '<button type="button" class="subtab' + (state.analytiqueSub === 'positions' ? ' active' : '') + '" data-ana-sub="positions">Positions</button>' +
+              '<button type="button" class="subtab' + (state.analytiqueSub === 'ambe' ? ' active' : '') + '" data-ana-sub="ambe">Ambe</button>' +
+            '</div>';
+
+        var content = '';
+        if (state.analytiqueSub === 'tabellone') {
+          content = renderTabellone(game, stats);
+        } else if (state.analytiqueSub === 'liste') {
+          content = renderExtraitListe(stats);
+        } else if (state.analytiqueSub === 'positions') {
+          content = renderPositionsAnalytique(stats);
+        } else {
+          content = renderAmbeAnalytique(game, stats);
+        }
+
+        return header + content + '</section>';
+      }
+
+      function renderTabellone(game, stats) {
+        var maxCurrent = 0;
+        for (var n = 1; n <= 90; n++) {
+          if (stats.numStats[n].currentDelay < stats.total && stats.numStats[n].currentDelay > maxCurrent) {
+            maxCurrent = stats.numStats[n].currentDelay;
+          }
+        }
+
+        var rowsHtml = '';
+        for (var r = 0; r <= maxCurrent; r++) {
+          var dr = game.draws[r];
+          var hasActive = false;
+          var cells = '';
+          for (var p = 0; p < 5; p++) {
+            var num = dr.nums[p];
+            var active = stats.numStats[num].currentDelay === r;
+            if (active) hasActive = true;
+            if (active) {
+              cells += '<div style="display:flex;justify-content:center;"><span class="ball ball-sm' + (r >= 25 ? ' ball-amber' : '') + '">' + pad2(num) + '</span></div>';
+            } else if (!state.tabelloneOnlyActive) {
+              cells += '<div style="display:flex;justify-content:center;"><span class="ball ball-sm ball-muted">' + pad2(num) + '</span></div>';
+            } else {
+              cells += '<div style="text-align:center;color:#CBD5E1;font-family:var(--font-mono);">·</div>';
+            }
+          }
+          if (state.tabelloneOnlyActive && !hasActive) continue;
+
+          rowsHtml += '<div class="tabellone-row">' +
+            '<div><div class="tabellone-delay">R ' + r + '</div><div style="font-size:10.5px;color:var(--text-soft);">' + escapeHtml(dr.fr.slice(0, 5)) + '</div></div>' +
+            cells +
+          '</div>';
+        }
+
+        return '<div class="filter-toolbar">' +
+          '<button type="button" class="btn ' + (state.tabelloneOnlyActive ? 'btn-primary' : 'btn-secondary') + '" data-action="toggle-tabellone-active">' +
+            (state.tabelloneOnlyActive ? 'Uniquement numéros actifs' : 'Tous les numéros (sortis barrés)') +
+          '</button>' +
+        '</div>' +
+        '<div class="meta-line" style="margin-bottom:8px;"><span>Retard R = tirages écoulés depuis la dernière apparition (colonnes 1er à 5e extrait).</span></div>' +
+        '<div style="display:grid;grid-template-columns:58px repeat(5,1fr);gap:6px;padding:6px 0;border-bottom:1px solid var(--border);font-size:12px;font-weight:600;color:var(--text-soft);text-align:center;">' +
+          '<div style="text-align:left;">Retard</div><div>1er</div><div>2e</div><div>3e</div><div>4e</div><div>5e</div>' +
+        '</div>' +
+        rowsHtml;
+      }
+
+      function renderExtraitListe(stats) {
+        var dizaines = [
+          { id: 'all', label: 'Tous' },
+          { id: '1', label: '1–15' },
+          { id: '16', label: '16–30' },
+          { id: '31', label: '31–45' },
+          { id: '46', label: '46–60' },
+          { id: '61', label: '61–75' },
+          { id: '76', label: '76–90' }
+        ];
+
+        var rows = [];
+        for (var n = 1; n <= 90; n++) {
+          if (state.listeDizaine !== 'all') {
+            var start = parseInt(state.listeDizaine, 10);
+            if (n < start || n > start + 14) continue;
+          }
+          rows.push(stats.numStats[n]);
+        }
+
+        var col = state.listeSortCol;
+        var dir = state.listeSortDir === 'asc' ? 1 : -1;
+        rows.sort(function (a, b) {
+          return (a[col] - b[col]) * dir || (a.num - b.num);
+        });
+
+        function sortIcon(c) {
+          if (state.listeSortCol !== c) return '';
+          return state.listeSortDir === 'asc' ? ' ▲' : ' ▼';
+        }
+
+        return '<div class="scroll-row" style="margin-bottom:10px;">' +
+          dizaines.map(function (dz) {
+            return '<button type="button" class="seg-btn' + (state.listeDizaine === dz.id ? ' active' : '') + '" data-dizaine="' + dz.id + '">' + dz.label + '</button>';
+          }).join('') +
+        '</div>' +
+        '<div class="table-wrap"><table>' +
+          '<thead><tr>' +
+            '<th><button type="button" class="th-btn" data-sort-col="num">N°' + sortIcon('num') + '</button></th>' +
+            '<th><button type="button" class="th-btn" data-sort-col="currentDelay">Retard' + sortIcon('currentDelay') + '</button></th>' +
+            '<th><button type="button" class="th-btn" data-sort-col="maxDelay">R. Max' + sortIcon('maxDelay') + '</button></th>' +
+            '<th><button type="button" class="th-btn" data-sort-col="count">Sorties' + sortIcon('count') + '</button></th>' +
+            '<th><button type="button" class="th-btn" data-sort-col="avgDelay">R. Moy' + sortIcon('avgDelay') + '</button></th>' +
+            '<th><span class="th-static">Dernière</span></th>' +
+          '</tr></thead><tbody>' +
+          rows.map(function (st) {
+            return '<tr>' +
+              '<td><span class="ball ball-sm">' + pad2(st.num) + '</span></td>' +
+              '<td class="tabular" style="font-weight:700;' + (st.currentDelay >= 30 ? 'color:var(--amber);' : '') + '">' + st.currentDelay + '</td>' +
+              '<td class="tabular">' + st.maxDelay + '</td>' +
+              '<td class="tabular">' + st.count + '</td>' +
+              '<td class="tabular">' + st.avgDelay.toFixed(1) + '</td>' +
+              '<td class="tabular" style="font-size:12.5px;color:var(--text-soft);">' + escapeHtml(st.lastFr) + '</td>' +
+            '</tr>';
+          }).join('') +
+        '</tbody></table></div>';
+      }
+
+      function renderPositionsAnalytique(stats) {
+        var posButtons = [0, 1, 2, 3, 4].map(function (p) {
+          return '<button type="button" class="seg-btn' + (state.posSelected === p ? ' active' : '') + '" data-pos-sel="' + p + '">' + (p + 1) + (p === 0 ? 'er' : 'e') + ' extrait</button>';
+        }).join('') +
+        '<button type="button" class="seg-btn' + (state.posSelected === 'matrix' ? ' active' : '') + '" data-pos-sel="matrix">Matrice 1–90</button>';
+
+        var body = '';
+        if (state.posSelected === 'matrix') {
+          var mRows = [];
+          for (var n = 1; n <= 90; n++) {
+            mRows.push('<tr>' +
+              '<td><span class="ball ball-sm">' + pad2(n) + '</span></td>' +
+              '<td class="cell-num">' + stats.posDelays[0][n] + '</td>' +
+              '<td class="cell-num">' + stats.posDelays[1][n] + '</td>' +
+              '<td class="cell-num">' + stats.posDelays[2][n] + '</td>' +
+              '<td class="cell-num">' + stats.posDelays[3][n] + '</td>' +
+              '<td class="cell-num">' + stats.posDelays[4][n] + '</td>' +
+            '</tr>');
+          }
+          body = '<div class="table-wrap"><table>' +
+            '<thead><tr>' +
+              '<th><span class="th-static">N°</span></th>' +
+              '<th><span class="th-static" style="text-align:center;">Pos 1</span></th>' +
+              '<th><span class="th-static" style="text-align:center;">Pos 2</span></th>' +
+              '<th><span class="th-static" style="text-align:center;">Pos 3</span></th>' +
+              '<th><span class="th-static" style="text-align:center;">Pos 4</span></th>' +
+              '<th><span class="th-static" style="text-align:center;">Pos 5</span></th>' +
+            '</tr></thead><tbody>' + mRows.join('') + '</tbody></table></div>';
+        } else {
+          var pIdx = state.posSelected;
+          var list = [];
+          for (var n2 = 1; n2 <= 90; n2++) {
+            list.push({
+              num: n2,
+              delay: stats.posDelays[pIdx][n2],
+              max: stats.posMaxDelays[pIdx][n2],
+              count: stats.posCounts[pIdx][n2]
+            });
+          }
+          list.sort(function (a, b) { return b.delay - a.delay || a.num - b.num; });
+
+          body = '<div class="table-wrap"><table>' +
+            '<thead><tr>' +
+              '<th><span class="th-static">N°</span></th>' +
+              '<th><span class="th-static">Retard Pos ' + (pIdx + 1) + '</span></th>' +
+              '<th><span class="th-static">Retard Max</span></th>' +
+              '<th><span class="th-static">Sorties Pos ' + (pIdx + 1) + '</span></th>' +
+            '</tr></thead><tbody>' +
+            list.slice(0, 30).map(function (item) {
+              return '<tr>' +
+                '<td><span class="ball ball-sm">' + pad2(item.num) + '</span></td>' +
+                '<td class="tabular" style="font-weight:700;">' + item.delay + '</td>' +
+                '<td class="tabular">' + item.max + '</td>' +
+                '<td class="tabular">' + item.count + '</td>' +
+              '</tr>';
+            }).join('') +
+          '</tbody></table></div>';
+        }
+
+        return '<div class="scroll-row" style="margin-bottom:10px;">' + posButtons + '</div>' + body;
+      }
+
+      function renderAmbeAnalytique(game, stats) {
+        var list = [];
+        var fNum = state.ambeFilterNum;
+        for (var a = 1; a <= 89; a++) {
+          for (var b = a + 1; b <= 90; b++) {
+            if (fNum > 0 && a !== fNum && b !== fNum) continue;
+            var key = a * 91 + b;
+            var lastIdx = stats.pairLastIdx[key];
+            var curDelay = lastIdx === -1 ? stats.total : lastIdx;
+            list.push({
+              a: a,
+              b: b,
+              delay: curDelay,
+              max: stats.pairMaxDelay[key],
+              count: stats.pairCount[key],
+              lastFr: lastIdx === -1 ? 'Jamais' : game.draws[lastIdx].fr
+            });
+          }
+        }
+
+        if (state.ambeSort === 'count') {
+          list.sort(function (x, y) { return y.count - x.count || x.delay - y.delay; });
+        } else {
+          list.sort(function (x, y) { return y.delay - x.delay || y.max - x.max; });
+        }
+
+        var top = list.slice(0, 40);
+
+        return '<div class="filter-toolbar">' +
+          '<button type="button" class="btn btn-primary" data-action="open-ambe-picker">' +
+            (fNum > 0 ? 'Ambes du N° ' + pad2(fNum) : 'Filtrer par un numéro') +
+          '</button>' +
+          (fNum > 0 ? '<button type="button" class="btn btn-secondary" data-action="clear-ambe-filter">Tous</button>' : '') +
+          '<button type="button" class="btn ' + (state.ambeSort === 'delay' ? 'btn-primary' : 'btn-secondary') + '" data-ambe-sort="delay">Plus en retard</button>' +
+          '<button type="button" class="btn ' + (state.ambeSort === 'count' ? 'btn-primary' : 'btn-secondary') + '" data-ambe-sort="count">Plus fréquents</button>' +
+        '</div>' +
+        '<div class="table-wrap"><table>' +
+          '<thead><tr>' +
+            '<th><span class="th-static">Ambe</span></th>' +
+            '<th><span class="th-static">Retard</span></th>' +
+            '<th><span class="th-static">R. Max</span></th>' +
+            '<th><span class="th-static">Sorties</span></th>' +
+            '<th><span class="th-static">Dernière</span></th>' +
+          '</tr></thead><tbody>' +
+          top.map(function (it) {
+            return '<tr>' +
+              '<td><div class="balls-row"><span class="ball ball-sm">' + pad2(it.a) + '</span><span class="ball ball-sm">' + pad2(it.b) + '</span></div></td>' +
+              '<td class="tabular" style="font-weight:700;">' + it.delay + '</td>' +
+              '<td class="tabular">' + it.max + '</td>' +
+              '<td class="tabular">' + it.count + '</td>' +
+              '<td class="tabular" style="font-size:12.5px;color:var(--text-soft);">' + escapeHtml(it.lastFr) + '</td>' +
+            '</tr>';
+          }).join('') +
+        '</tbody></table></div>';
+      }
+
+      /* =========================================================
+         10. VUE COMBINAISONS FRÉQUENTES (1, 3, 5 ANS)
+         ========================================================= */
+      function renderCombinaisons(game) {
+        var draws = game.draws;
+        var latest = draws[0];
+        var cutoffY = latest.y - state.combYears;
+        var cutoffInt = cutoffY * 10000 + latest.m * 100 + latest.d;
+
+        var windowDraws = [];
+        for (var i = 0; i < draws.length; i++) {
+          if (draws[i].intVal >= cutoffInt) windowDraws.push(draws[i]);
+        }
+
+        var oldestInWin = windowDraws[windowDraws.length - 1] || latest;
+        var totalInWin = windowDraws.length;
+        var fNum = state.combFilterNum;
+
+        var items = [];
+        if (state.combType === 'nums') {
+          var counts = new Int32Array(91);
+          var lastIdx = new Int32Array(91);
+          lastIdx.fill(-1);
+          for (var d = 0; d < totalInWin; d++) {
+            var arr = windowDraws[d].nums;
+            for (var p = 0; p < 5; p++) {
+              var v = arr[p];
+              counts[v]++;
+              if (lastIdx[v] === -1) lastIdx[v] = d;
+            }
+          }
+          for (var n = 1; n <= 90; n++) {
+            if (fNum > 0 && n !== fNum) continue;
+            items.push({
+              nums: [n],
+              count: counts[n],
+              delay: lastIdx[n] === -1 ? totalInWin : lastIdx[n],
+              lastFr: lastIdx[n] === -1 ? 'Jamais' : windowDraws[lastIdx[n]].fr
+            });
+          }
+        } else if (state.combType === 'pairs') {
+          var pairMap = new Map();
+          var pairLast = new Map();
+          for (var d2 = 0; d2 < totalInWin; d2++) {
+            var s2 = windowDraws[d2].nums.slice().sort(function (a, b) { return a - b; });
+            for (var x = 0; x < 4; x++) {
+              for (var y = x + 1; y < 5; y++) {
+                if (fNum > 0 && s2[x] !== fNum && s2[y] !== fNum) continue;
+                var pk = s2[x] * 91 + s2[y];
+                pairMap.set(pk, (pairMap.get(pk) || 0) + 1);
+                if (!pairLast.has(pk)) pairLast.set(pk, d2);
+              }
+            }
+          }
+          pairMap.forEach(function (cnt, key) {
+            var a = Math.floor(key / 91);
+            var b = key % 91;
+            var li = pairLast.get(key);
+            items.push({
+              nums: [a, b],
+              count: cnt,
+              delay: li,
+              lastFr: windowDraws[li].fr
+            });
+          });
+        } else {
+          var triMap = new Map();
+          var triLast = new Map();
+          for (var d3 = 0; d3 < totalInWin; d3++) {
+            var s3 = windowDraws[d3].nums.slice().sort(function (a, b) { return a - b; });
+            for (var i1 = 0; i1 < 3; i1++) {
+              for (var i2 = i1 + 1; i2 < 4; i2++) {
+                for (var i3 = i2 + 1; i3 < 5; i3++) {
+                  if (fNum > 0 && s3[i1] !== fNum && s3[i2] !== fNum && s3[i3] !== fNum) continue;
+                  var tk = (s3[i1] << 14) | (s3[i2] << 7) | s3[i3];
+                  triMap.set(tk, (triMap.get(tk) || 0) + 1);
+                  if (!triLast.has(tk)) triLast.set(tk, d3);
+                }
+              }
+            }
+          }
+          triMap.forEach(function (cnt, key) {
+            var a = (key >> 14) & 127;
+            var b = (key >> 7) & 127;
+            var c = key & 127;
+            var li = triLast.get(key);
+            items.push({
+              nums: [a, b, c],
+              count: cnt,
+              delay: li,
+              lastFr: windowDraws[li].fr
+            });
+          });
+        }
+
+        items.sort(function (u, v) { return v.count - u.count || u.delay - v.delay; });
+        var topItems = items.slice(0, 40);
+
+        return '<section class="card">' +
+          '<div class="card-header">' +
+            '<h1 class="card-title">Combinaisons fréquentes · ' + escapeHtml(game.label) + '</h1>' +
+            '<div class="meta-line"><span>' + escapeHtml(oldestInWin.fr) + ' → ' + escapeHtml(latest.fr) + '</span><span aria-hidden="true">·</span><span>' + totalInWin + ' tirages</span></div>' +
+          '</div>' +
+          '<div class="subtabs">' +
+            '<button type="button" class="subtab' + (state.combYears === 1 ? ' active' : '') + '" data-comb-years="1">1 an</button>' +
+            '<button type="button" class="subtab' + (state.combYears === 3 ? ' active' : '') + '" data-comb-years="3">3 ans</button>' +
+            '<button type="button" class="subtab' + (state.combYears === 5 ? ' active' : '') + '" data-comb-years="5">5 ans</button>' +
+          '</div>' +
+          '<div class="subtabs">' +
+            '<button type="button" class="subtab' + (state.combType === 'nums' ? ' active' : '') + '" data-comb-type="nums">Numéros</button>' +
+            '<button type="button" class="subtab' + (state.combType === 'pairs' ? ' active' : '') + '" data-comb-type="pairs">Paires</button>' +
+            '<button type="button" class="subtab' + (state.combType === 'triplets' ? ' active' : '') + '" data-comb-type="triplets">Triplets</button>' +
+          '</div>' +
+          '<div class="filter-toolbar">' +
+            '<button type="button" class="btn btn-primary" data-action="open-comb-picker">' +
+              (fNum > 0 ? 'Contient N° ' + pad2(fNum) : 'Filtrer par un numéro') +
+            '</button>' +
+            (fNum > 0 ? '<button type="button" class="btn btn-secondary" data-action="clear-comb-filter">Tous</button>' : '') +
+          '</div>' +
+          (topItems.length === 0
+            ? '<div class="empty-state">Aucune combinaison trouvée sur cette période.</div>'
+            : '<div class="stat-list">' +
+                topItems.map(function (it, idx) {
+                  var pct = totalInWin > 0 ? ((it.count / totalInWin) * 100).toFixed(2) : '0.00';
+                  return '<div class="stat-row">' +
+                    '<div class="stat-row-main">' +
+                      '<span class="tabular" style="min-width:28px;color:var(--text-soft);font-size:13px;font-weight:700;">#' + (idx + 1) + '</span>' +
+                      renderBallsHtml(it.nums, { small: true }) +
+                    '</div>' +
+                    '<div class="stat-row-metric">' +
+                      '<div class="metric-val">' + it.count + '×</div>' +
+                      '<div class="metric-sub">' + pct + '% · R ' + it.delay + '</div>' +
+                    '</div>' +
+                  '</div>';
+                }).join('') +
+              '</div>'
+          ) +
+        '</section>';
+      }
+
+      /* =========================================================
+         11. VUE SYNCHRONES
+         ========================================================= */
+      function renderSynchrones(game, stats) {
+        var header =
+          '<section class="card">' +
+            '<div class="card-header">' +
+              '<h1 class="card-title">Synchrones · ' + escapeHtml(game.label) + '</h1>' +
+              '<div class="meta-line"><span>Numéros partageant le même retard ou tirage</span></div>' +
+            '</div>' +
+            '<div class="subtabs">' +
+              '<button type="button" class="subtab' + (state.syncSub === 'retards' ? ' active' : '') + '" data-sync-sub="retards">Retards synchrones</button>' +
+              '<button type="button" class="subtab' + (state.syncSub === 'co' ? ' active' : '') + '" data-sync-sub="co">Co-apparitions</button>' +
+            '</div>';
+
+        var body = '';
+        if (state.syncSub === 'retards') {
+          var groups = stats.syncGroups.filter(function (g) { return g.nums.length >= state.syncMinSize; });
+          body =
+            '<div class="filter-toolbar">' +
+              '<button type="button" class="seg-btn' + (state.syncMinSize === 2 ? ' active' : '') + '" data-sync-min="2">2+ numéros</button>' +
+              '<button type="button" class="seg-btn' + (state.syncMinSize === 3 ? ' active' : '') + '" data-sync-min="3">3+ numéros</button>' +
+              '<button type="button" class="seg-btn' + (state.syncMinSize === 4 ? ' active' : '') + '" data-sync-min="4">4+ numéros</button>' +
+            '</div>' +
+            '<div class="meta-line" style="margin-bottom:10px;"><span>Groupes de numéros sortis lors du même tirage et n\'ayant pas encore réapparu depuis.</span></div>' +
+            (groups.length === 0
+              ? '<div class="empty-state">Aucun groupe synchrone de cette taille actuellement.</div>'
+              : '<div class="stat-list">' +
+                  groups.map(function (g) {
+                    return '<div class="stat-row" style="flex-wrap:wrap;">' +
+                      '<div class="stat-row-info" style="min-width:110px;">' +
+                        '<span class="stat-row-title tabular">Retard ' + g.delay + '</span>' +
+                        '<span class="stat-row-sub">' + escapeHtml(g.dateFr) + ' · ' + g.nums.length + ' restants</span>' +
+                      '</div>' +
+                      renderBallsHtml(g.nums, { small: true, amber: g.delay >= 20 }) +
+                    '</div>';
+                  }).join('') +
+                '</div>'
+            );
+        } else {
+          var fNum = state.syncCoFilterNum;
+          var coList = [];
+          for (var a = 1; a <= 89; a++) {
+            for (var b = a + 1; b <= 90; b++) {
+              if (fNum > 0 && a !== fNum && b !== fNum) continue;
+              var key = a * 91 + b;
+              var cnt = stats.pairCount[key];
+              if (cnt === 0) continue;
+              var li = stats.pairLastIdx[key];
+              coList.push({
+                a: a,
+                b: b,
+                count: cnt,
+                delay: li,
+                lastFr: game.draws[li].fr
+              });
+            }
+          }
+          coList.sort(function (x, y) { return y.count - x.count || x.delay - y.delay; });
+          var topCo = coList.slice(0, 40);
+
+          body =
+            '<div class="filter-toolbar">' +
+              '<button type="button" class="btn btn-primary" data-action="open-sync-picker">' +
+                (fNum > 0 ? 'Synchrones avec N° ' + pad2(fNum) : 'Choisir un numéro (1–90)') +
+              '</button>' +
+              (fNum > 0 ? '<button type="button" class="btn btn-secondary" data-action="clear-sync-filter">Tous</button>' : '') +
+            '</div>' +
+            '<div class="meta-line" style="margin-bottom:10px;"><span>Paires apparues le plus souvent ensemble dans un même tirage.</span></div>' +
+            '<div class="stat-list">' +
+              topCo.map(function (it, idx) {
+                var pct = ((it.count / stats.total) * 100).toFixed(2);
+                return '<div class="stat-row">' +
+                  '<div class="stat-row-main">' +
+                    '<span class="tabular" style="min-width:28px;color:var(--text-soft);font-size:13px;font-weight:700;">#' + (idx + 1) + '</span>' +
+                    '<div class="balls-row"><span class="ball ball-sm">' + pad2(it.a) + '</span><span class="ball ball-sm">' + pad2(it.b) + '</span></div>' +
+                  '</div>' +
+                  '<div class="stat-row-metric">' +
+                    '<div class="metric-val">' + it.count + '×</div>' +
+                    '<div class="metric-sub">' + pct + '% · ' + escapeHtml(it.lastFr) + '</div>' +
+                  '</div>' +
+                '</div>';
+              }).join('') +
+            '</div>';
+        }
+
+        return header + body + '</section>';
+      }
+
+      /* =========================================================
+         12. MODALES (SÉLECTEUR PAYS/JEU & CLAVIER 1–90 TACTILE)
+         ========================================================= */
+      var backdropEl = document.getElementById('modalBackdrop');
+      var modalTitleEl = document.getElementById('modalTitle');
+      var modalBodyEl = document.getElementById('modalBody');
+      var modalFooterEl = document.getElementById('modalFooter');
+
+      function closeModal() {
+        backdropEl.classList.remove('open');
+        backdropEl.setAttribute('aria-hidden', 'true');
+      }
+
+      function openCountryGameModal() {
+        var tempCountryId = state.countryId;
+
+        function drawModal() {
+          modalTitleEl.textContent = 'Choisir un pays puis un jeu';
+          var country = catalog.countries.find(function (c) { return c.id === tempCountryId; }) || catalog.countries[0];
+          modalBodyEl.innerHTML =
+            '<div class="selector-row-label"><span>1. Pays</span></div>' +
+            '<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:14px;">' +
+              catalog.countries.map(function (c) {
+                var active = c.id === country.id ? ' active' : '';
+                return '<button type="button" class="seg-btn' + active + '" style="justify-content:center;" data-modal-country="' + escapeHtml(c.id) + '">' + escapeHtml(c.label) + '</button>';
+              }).join('') +
+            '</div>' +
+            '<div class="selector-row-label"><span>2. Jeu (' + escapeHtml(country.label) + ')</span></div>' +
+            '<div style="display:flex;flex-direction:column;gap:8px;">' +
+              country.games.map(function (g) {
+                var active = g.key === state.gameKey ? ' active' : '';
+                return '<button type="button" class="seg-btn' + active + '" style="justify-content:space-between;width:100%;" data-modal-game="' + escapeHtml(g.key) + '">' +
+                  '<span>' + escapeHtml(g.label) + '</span>' +
+                  '<span class="tabular" style="font-size:12px;opacity:0.85;">' + g.draws.length + ' tirages</span>' +
+                '</button>';
+              }).join('') +
+            '</div>';
+          modalFooterEl.innerHTML = '<button type="button" class="btn btn-secondary" id="modalDoneBtn">Fermer</button>';
+          document.getElementById('modalDoneBtn').onclick = closeModal;
+
+          modalBodyEl.querySelectorAll('[data-modal-country]').forEach(function (btn) {
+            btn.onclick = function () {
+              tempCountryId = btn.getAttribute('data-modal-country');
+              drawModal();
+            };
+          });
+          modalBodyEl.querySelectorAll('[data-modal-game]').forEach(function (btn) {
+            btn.onclick = function () {
+              state.countryId = tempCountryId;
+              state.gameKey = btn.getAttribute('data-modal-game');
+              state.archiveLimit = 50;
+              savePrefs();
+              closeModal();
+              renderApp();
+            };
+          });
+        }
+
+        drawModal();
+        backdropEl.classList.add('open');
+        backdropEl.setAttribute('aria-hidden', 'false');
+      }
+
+      function openNumberPickerModal(config) {
+        var maxSelect = config.maxSelect || 5;
+        var selected = (config.initial || []).slice();
+
+        function drawGrid() {
+          modalTitleEl.textContent = config.title + ' (' + selected.length + '/' + maxSelect + ')';
+          var grid = '<div class="numpad-grid">';
+          for (var n = 1; n <= 90; n++) {
+            var isSel = selected.indexOf(n) !== -1;
+            grid += '<button type="button" class="pad-cell' + (isSel ? ' selected' : '') + '" data-pad-num="' + n + '">' + pad2(n) + '</button>';
+          }
+          grid += '</div>';
+          modalBodyEl.innerHTML = grid;
+          modalFooterEl.innerHTML =
+            '<button type="button" class="btn btn-secondary" id="padClearBtn">Effacer</button>' +
+            '<button type="button" class="btn btn-primary" id="padApplyBtn">Valider (' + selected.length + ')</button>';
+
+          modalBodyEl.querySelectorAll('[data-pad-num]').forEach(function (btn) {
+            btn.onclick = function () {
+              var num = parseInt(btn.getAttribute('data-pad-num'), 10);
+              var idx = selected.indexOf(num);
+              if (idx !== -1) {
+                selected.splice(idx, 1);
+              } else {
+                if (maxSelect === 1) {
+                  selected = [num];
+                  config.onApply(selected);
+                  closeModal();
+                  return;
+                }
+                if (selected.length < maxSelect) {
+                  selected.push(num);
+                }
+              }
+              drawGrid();
+            };
+          });
+
+          document.getElementById('padClearBtn').onclick = function () {
+            selected = [];
+            drawGrid();
+          };
+          document.getElementById('padApplyBtn').onclick = function () {
+            config.onApply(selected);
+            closeModal();
+          };
+        }
+
+        drawGrid();
+        backdropEl.classList.add('open');
+        backdropEl.setAttribute('aria-hidden', 'false');
+      }
+
+      /* =========================================================
+         13. RENDU PRINCIPAL & ÉVÉNEMENTS
+         ========================================================= */
+      function renderApp() {
+        renderSelectors();
+        var game = getCurrentGame();
+        var root = document.getElementById('viewRoot');
+        if (!game) {
+          root.innerHTML = '<div class="card"><div class="empty-state">Aucune donnée de tirage valide détectée dans <code>window.LOTO_DATA</code>. Importez votre fichier <strong>loto-data.js</strong>.</div></div>';
+          return;
+        }
+        var stats = computeGameStats(game);
+
+        if (state.tab === 'home') root.innerHTML = renderHome(game, stats);
+        else if (state.tab === 'archives') root.innerHTML = renderArchives(game);
+        else if (state.tab === 'analytique') root.innerHTML = renderAnalytique(game, stats);
+        else if (state.tab === 'combinaisons') root.innerHTML = renderCombinaisons(game);
+        else if (state.tab === 'synchrones') root.innerHTML = renderSynchrones(game, stats);
+
+        document.querySelectorAll('.bottom-nav .nav-item').forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-tab') === state.tab);
+        });
+      }
+
+      // Délégation d'événements globale (rapide et sans fuites mémoire)
+      document.addEventListener('click', function (e) {
+        var t = e.target.closest('button');
+        if (!t) return;
+
+        if (t.id === 'openSelectorBtn') {
+          openCountryGameModal();
+          return;
+        }
+        if (t.id === 'modalCloseBtn') {
+          closeModal();
+          return;
+        }
+
+        var tab = t.getAttribute('data-tab');
+        if (tab) {
+          state.tab = tab;
+          renderApp();
+          window.scrollTo({ top: 0, behavior: 'instant' });
+          return;
+        }
+
+        var countryId = t.getAttribute('data-country');
+        if (countryId) {
+          state.countryId = countryId;
+          var cObj = getCurrentCountry();
+          if (cObj && cObj.games.length > 0) state.gameKey = cObj.games[0].key;
+          state.archiveLimit = 50;
+          savePrefs();
+          renderApp();
+          return;
+        }
+
+        var gameKey = t.getAttribute('data-game');
+        if (gameKey) {
+          state.gameKey = gameKey;
+          state.archiveLimit = 50;
+          savePrefs();
+          renderApp();
+          return;
+        }
+
+        var archMode = t.getAttribute('data-arch-mode');
+        if (archMode) {
+          state.archiveMode = archMode;
+          renderApp();
+          return;
+        }
+
+        var anaSub = t.getAttribute('data-ana-sub');
+        if (anaSub) {
+          state.analytiqueSub = anaSub;
+          renderApp();
+          return;
+        }
+
+        var dizaine = t.getAttribute('data-dizaine');
+        if (dizaine) {
+          state.listeDizaine = dizaine;
+          renderApp();
+          return;
+        }
+
+        var sortCol = t.getAttribute('data-sort-col');
+        if (sortCol) {
+          if (state.listeSortCol === sortCol) {
+            state.listeSortDir = state.listeSortDir === 'desc' ? 'asc' : 'desc';
+          } else {
+            state.listeSortCol = sortCol;
+            state.listeSortDir = sortCol === 'num' ? 'asc' : 'desc';
+          }
+          renderApp();
+          return;
+        }
+
+        var posSel = t.getAttribute('data-pos-sel');
+        if (posSel !== null) {
+          state.posSelected = posSel === 'matrix' ? 'matrix' : parseInt(posSel, 10);
+          renderApp();
+          return;
+        }
+
+        var ambeSort = t.getAttribute('data-ambe-sort');
+        if (ambeSort) {
+          state.ambeSort = ambeSort;
+          renderApp();
+          return;
+        }
+
+        var combYears = t.getAttribute('data-comb-years');
+        if (combYears) {
+          state.combYears = parseInt(combYears, 10);
+          renderApp();
+          return;
+        }
+
+        var combType = t.getAttribute('data-comb-type');
+        if (combType) {
+          state.combType = combType;
+          renderApp();
+          return;
+        }
+
+        var syncSub = t.getAttribute('data-sync-sub');
+        if (syncSub) {
+          state.syncSub = syncSub;
+          renderApp();
+          return;
+        }
+
+        var syncMin = t.getAttribute('data-sync-min');
+        if (syncMin) {
+          state.syncMinSize = parseInt(syncMin, 10);
+          renderApp();
+          return;
+        }
+
+        var action = t.getAttribute('data-action');
+        if (!action) return;
+
+        if (action === 'open-checker-picker') {
+          openNumberPickerModal({
+            title: 'Vérifier 5 numéros',
+            maxSelect: 5,
+            initial: state.checkerNums,
+            onApply: function (sel) {
+              state.checkerNums = sel.slice().sort(function (a, b) { return a - b; });
+              renderApp();
+            }
+          });
+        } else if (action === 'clear-checker') {
+          state.checkerNums = [];
+          renderApp();
+        } else if (action === 'open-archive-picker') {
+          openNumberPickerModal({
+            title: 'Filtrer les archives',
+            maxSelect: 5,
+            initial: state.archiveFilterNums,
+            onApply: function (sel) {
+              state.archiveFilterNums = sel.slice().sort(function (a, b) { return a - b; });
+              state.archiveLimit = 50;
+              renderApp();
+            }
+          });
+        } else if (action === 'reset-archive-filter') {
+          state.archiveFilterNums = [];
+          state.archiveYear = '';
+          state.archiveLimit = 50;
+          renderApp();
+        } else if (action === 'archive-more') {
+          state.archiveLimit += 50;
+          renderApp();
+        } else if (action === 'toggle-tabellone-active') {
+          state.tabelloneOnlyActive = !state.tabelloneOnlyActive;
+          renderApp();
+        } else if (action === 'open-ambe-picker') {
+          openNumberPickerModal({
+            title: 'Ambes d\'un numéro',
+            maxSelect: 1,
+            initial: state.ambeFilterNum ? [state.ambeFilterNum] : [],
+            onApply: function (sel) {
+              state.ambeFilterNum = sel[0] || 0;
+              renderApp();
+            }
+          });
+        } else if (action === 'clear-ambe-filter') {
+          state.ambeFilterNum = 0;
+          renderApp();
+        } else if (action === 'open-comb-picker') {
+          openNumberPickerModal({
+            title: 'Filtrer par un numéro',
+            maxSelect: 1,
+            initial: state.combFilterNum ? [state.combFilterNum] : [],
+            onApply: function (sel) {
+              state.combFilterNum = sel[0] || 0;
+              renderApp();
+            }
+          });
+        } else if (action === 'clear-comb-filter') {
+          state.combFilterNum = 0;
+          renderApp();
+        } else if (action === 'open-sync-picker') {
+          openNumberPickerModal({
+            title: 'Co-apparitions d\'un numéro',
+            maxSelect: 1,
+            initial: state.syncCoFilterNum ? [state.syncCoFilterNum] : [],
+            onApply: function (sel) {
+              state.syncCoFilterNum = sel[0] || 0;
+              renderApp();
+            }
+          });
+        } else if (action === 'clear-sync-filter') {
+          state.syncCoFilterNum = 0;
+          renderApp();
+        } else if (action === 'trigger-import') {
+          document.getElementById('fileImportInput').click();
+        }
+      });
+
+      document.addEventListener('change', function (e) {
+        var el = e.target;
+        if (el.id === 'archiveYearSelect') {
+          state.archiveYear = el.value;
+          state.archiveLimit = 50;
+          renderApp();
+        } else if (el.id === 'archiveMatchMode') {
+          state.archiveFilterMode = el.value;
+          state.archiveLimit = 50;
+          renderApp();
+        } else if (el.id === 'fileImportInput' && el.files && el.files[0]) {
+          var file = el.files[0];
+          var reader = new FileReader();
+          reader.onload = function (ev) {
+            var prevData = window.LOTO_DATA;
+            try {
+              var text = String(ev.target.result || '');
+              var trimmed = text.trim();
+              window.LOTO_DATA = undefined;
+              if (trimmed.charAt(0) === '{') {
+                window.LOTO_DATA = JSON.parse(trimmed);
+              } else {
+                var fn = new Function(text + '\n;if (typeof LOTO_DATA !== "undefined" && !window.LOTO_DATA) { window.LOTO_DATA = LOTO_DATA; }');
+                fn();
+              }
+              if (!window.LOTO_DATA || !Object.keys(window.LOTO_DATA).some(function (k) { return k.indexOf('RAW_') === 0; })) {
+                window.LOTO_DATA = prevData;
+                throw new Error('Format invalide');
+              }
+              delete window.LOTO_DATA.__IS_DEMO;
+              buildCatalog();
+              var firstCountry = catalog.countries[0];
+              if (firstCountry) {
+                state.countryId = firstCountry.id;
+                state.gameKey = firstCountry.games[0].key;
+              }
+              savePrefs();
+              renderApp();
+            } catch (err) {
+              window.LOTO_DATA = prevData;
+              document.getElementById('viewRoot').innerHTML =
+                '<div class="card"><div class="empty-state">Impossible de lire le fichier importé. Vérifiez qu\'il définit bien <code>window.LOTO_DATA.RAW_&lt;JEU&gt;</code>.</div></div>';
+            }
+          };
+          reader.readAsText(file, 'UTF-8');
+          el.value = '';
+        }
+      });
+
+      backdropEl.addEventListener('click', function (e) {
+        if (e.target === backdropEl) closeModal();
+      });
+
+      // Initialisation
+      ensureDataLoaded();
+      loadPrefs();
+      buildCatalog();
+      renderApp();
+    })();
+  </script>
+</body>
+</html>

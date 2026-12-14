@@ -16089,6 +16089,7 @@ function goNav(id){
   if(['0','1','2','modules','modules44','search','compareGames','methodes','mesmodules','oracle'].includes(String(id))){
     ['beninFiltreOpen','ghanaFiltreOpen','ghAlphaFiltreOpen','nigeriaFiltreOpen','togoFiltreOpen','camerounFiltreOpen','ciFiltreOpen','itFiltreOpen','multiFiltreOpen'].forEach(k=>{state[k]=false;});
   }
+  if(id==='lotto'){window.location.href='lotto.html';return;}
   if(id==='compareGames'){goCompareGames();return;}
   if(id==='modules44'){const on=state.showSearchHub&&state.hubView==='cyb';state.showSearchHub=!on;if(!on){state.hubView='cyb';state.searchModuleOpen=null;state.cybN=null;}loadHist();}
   else if(id==='search'){const on=state.showSearchHub&&state.hubView!=='cyb';state.showSearchHub=!on;if(!on){state.hubView='all';}loadHist();}
@@ -16193,6 +16194,7 @@ function bottomNavHTML(){
     ['oracle','🎯','Oracle'],
     ['search','🔎','Recherche'],
     ['listes','📋','Listes'],
+    ['lotto','🆕','Forecast Lotto'],
     ['benin','🇧🇯','Bénin'],
     ['ghana','🇬🇭','Ghana'],
     ['ghalpha','🎰','GH Alpha'],

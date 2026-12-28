@@ -174,8 +174,12 @@ date_enregistrement;experience;jeu;date_tirage;liste;resultat;trouves;hasard_att
 25/12/2026 21:55;A chauds CI;CI Digital 21H;26/12/2026;14 19 28 47 49 66 74 77 79 88;33 43 69 35 21;0;0,556
 25/12/2026 21:55 (seulement 3 tirages du matin du 25/12 : D00H, D08H, Réveil 7h / Matinal 25/12 absent, affiche manquante);B signal matin;Togo Kadoo 13h;25/12/2026;(vide);(affiche manquante);-;0
 25/12/2026 21:55 (seulement 3 tirages du matin du 25/12);B signal matin;Togo King 18h;25/12/2026;(vide);(affiche manquante);-;0
-26/12/2026 21:50;A chauds CI;CI Digital 23H;26/12/2026;13 17 19 22 33 55 59 77 88 90;;;0,556
-26/12/2026 21:50;A chauds CI;CI Réveil 7h;27/12/2026;9 27 55 58 66 75 76 79 88 89;;;0,556
-26/12/2026 21:50;A chauds CI;CI Digital 21H;27/12/2026;14 19 28 47 49 66 74 77 79 88;;;0,556
+26/12/2026 21:50;A chauds CI;CI Digital 23H;26/12/2026;13 17 19 22 33 55 59 77 88 90;23 74 27 77 55;2;0,556
+26/12/2026 21:50;A chauds CI;CI Réveil 7h;27/12/2026;9 27 55 58 66 75 76 79 88 89;83 37 8 42 7;0;0,556
+26/12/2026 21:50;A chauds CI;CI Digital 21H;27/12/2026;14 19 28 47 49 66 74 77 79 88;83 7 32 33 11;0;0,556
 26/12/2026 21:50 (calculé sur les 4 tirages du matin du 26/12 : D00H, D08H, Réveil 7h, Matinal);B signal matin;Togo Sam 13h;26/12/2026;(vide);53 3 22 56 39;-;0
 26/12/2026 21:50 (calculé sur les 4 tirages du matin du 26/12);B signal matin;Togo Bingo 18h;26/12/2026;(vide);29 19 1 65 87;-;0
+27/12/2026 21:55;A chauds CI;CI Digital 23H;27/12/2026;13 17 19 22 33 55 59 77 88 90;;;0,556
+27/12/2026 21:55;A chauds CI;CI Réveil 7h;28/12/2026;9 27 55 58 66 75 76 79 88 89;;;0,556
+27/12/2026 21:55;A chauds CI;CI Digital 21H;28/12/2026;14 19 28 47 49 66 74 77 79 88;;;0,556
+27/12/2026 21:55 (dimanche : 3 tirages du matin seulement : D00H, D08H, Réveil 7h / pas de Matinal le dimanche);B signal matin;Togo Détente 16h;27/12/2026;7 25 52 70;58 85 19 16 84;0;0,208
